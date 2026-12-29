@@ -18,7 +18,7 @@ const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(path.re
 if (isDirectRun) {
   const port = Number(process.env.PORT || 3000);
   app.listen(port, () => {
-    console.log(`Smart Krishi is available at http://localhost:${port}`);
+    console.log(`Bhumi Mitra is available at http://localhost:${port}`);
     console.log('Prototype mode: no weather, market, AI, or Supabase service is connected.');
   });
 }

@@ -1,11 +1,11 @@
-# Smart Krishi
+# Bhumi Mitra
 
-Smart Krishi is a responsive, farmer-friendly agriculture assistance prototype. The frontend uses HTML, CSS, and vanilla JavaScript. A small Express server serves the app and exposes a health endpoint for the future backend.
+Bhumi Mitra is a responsive, farmer-friendly agriculture assistance platform for Maharashtra farmers. The frontend uses HTML, CSS, and vanilla JavaScript. A small Express server serves the app and exposes a health endpoint for the future backend.
 
 ## Project structure
 
 ```text
-smart-krishi/
+bhumi-mitra/
 ├── backend/
 │   ├── routes/
 │   │   └── health.js
@@ -30,7 +30,7 @@ smart-krishi/
 ## Run locally
 
 1. Install Node.js 18 or newer.
-2. Open a terminal in the `smart-krishi` folder.
+2. Open a terminal in the `bhumi-mitra` folder.
 3. Install the only dependency:
 
    ```bash

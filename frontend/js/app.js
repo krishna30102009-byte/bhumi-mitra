@@ -5,7 +5,7 @@ import { initMarket } from './market.js';
 import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
 
-const PROFILE_KEY = 'smartKrishi.demoProfile.v1';
+const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
 let toastTimer;
 
 function showToast(message, type = '') {
@@ -173,7 +173,7 @@ function initSearch(navigation, market) {
 function initLanguage(navigation, weather, market) {
   const picker = document.querySelector('#language-picker');
   let saved = 'en';
-  try { saved = localStorage.getItem('smartKrishi.language') || 'en'; } catch { /* local storage may be disabled */ }
+  try { saved = localStorage.getItem('bhumiMitra.language') || 'en'; } catch { /* local storage may be disabled */ }
   picker.value = ['en', 'hi', 'mr'].includes(saved) ? saved : 'en';
   setLanguage(picker.value);
   navigation.refresh();
@@ -183,7 +183,7 @@ function initLanguage(navigation, weather, market) {
   document.querySelector('#profile-language').textContent = languageLabel();
   picker.addEventListener('change', () => {
     const language = setLanguage(picker.value);
-    try { localStorage.setItem('smartKrishi.language', language); } catch { /* the interface still works without persistence */ }
+    try { localStorage.setItem('bhumiMitra.language', language); } catch { /* the interface still works without persistence */ }
     navigation.refresh();
     weather.updateLocation();
     renderForecast();

@@ -61,12 +61,12 @@ smart-krishi/
 ### Phase 0: Workspace & Foundation Cleanup *(Week 1)*
 **Goal:** Get a clean, version-controlled **Bhumi Mitra** codebase ready for team collaboration and Capacitor sync.
 
-- [ ] Extract `Smart-Krishi-Prototype.zip` into the working repository folder and initialize Git with a `.gitignore` (`node_modules/`, `android/app/build/`, `.env`).
-- [ ] Rebrand **"Smart Krishi"** → **"Bhumi Mitra"** across:
+- [x] Extract `Smart-Krishi-Prototype.zip` into the working repository folder and initialize Git with a `.gitignore` (`node_modules/`, `android/app/build/`, `.env`).
+- [x] Rebrand **"Smart Krishi"** → **"Bhumi Mitra"** across:
   - `package.json`, `README.md`, `backend/routes/health.js`, `backend/server.js`
   - `frontend/index.html` (title, meta description, brand mark, footer copyright `© 2026 Bhumi Mitra`)
   - `frontend/js/app.js` & `language.js` (`bhumiMitra.*` localStorage keys, help card text)
-- [ ] Add `Noto Sans Devanagari` Google Font fallback in `index.html` & `style.css` so Marathi and Hindi render cleanly on desktop and Android.
+- [x] Add `Noto Sans Devanagari` Google Font fallback in `index.html` & `style.css` so Marathi and Hindi render cleanly on desktop and Android.
 - [ ] Bring existing **Capacitor configuration** (`capacitor.config.json`) and `android/` project setup into version control (or document the sync script `npx cap sync android`).
 - [ ] Agree on team branching workflow (`main`, `dev`, `feature/<module-name>`) and assign module owners.
 
