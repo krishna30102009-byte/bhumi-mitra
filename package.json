@@ -1,0 +1,14 @@
+{
+  "name": "smart-krishi-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Smart Krishi farmer assistance frontend prototype with an Express scaffold.",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

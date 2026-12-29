@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+android/app/build/
+android/.gradle/
+ios/App/Pods/
+.DS_Store
+Thumbs.db
+*.log
+Smart-Krishi-Prototype.zip
