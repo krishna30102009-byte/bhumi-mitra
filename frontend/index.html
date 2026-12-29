@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f5f8f2" />
     <meta name="description" content="Bhumi Mitra — an all-in-one smart farming assistance platform for Maharashtra farmers." />
     <title>Bhumi Mitra — Smart Farming Companion</title>
@@ -63,7 +63,7 @@
         <div class="content-wrap">
           <section class="view active" id="view-dashboard" data-view="dashboard">
             <div class="welcome-row">
-              <div><div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="mondayMorning">MONDAY, 12 AUGUST 2024</span></div><h1><span data-i18n="goodMorning">Good morning,</span> <span class="name-highlight" id="welcome-name">Ramesh</span> <span class="wave">✳</span></h1><p data-i18n="welcomeSub">Here’s what’s happening around your farm today.</p></div>
+              <div><div class="eyebrow"><span class="eyebrow-line"></span><span id="dashboard-date" data-i18n="mondayMorning">TODAY</span></div><h1><span data-i18n="goodMorning">Good morning,</span> <span class="name-highlight" id="welcome-name">Ramesh</span> <span class="wave">✳</span></h1><p data-i18n="welcomeSub">Here’s what’s happening around your farm today.</p></div>
               <button class="location-pill" data-route="weather"><span class="location-pin">⌖</span><span><small data-i18n="farmLocation">FARM LOCATION</small><strong id="location-label">Nashik, Maharashtra</strong></span><span class="location-arrow">⌄</span></button>
             </div>
             <div class="hero-card">
@@ -126,7 +126,15 @@
       </main>
     </div>
 
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button class="bottom-nav-item active" data-route="dashboard" aria-current="page"><span class="bottom-nav-icon" aria-hidden="true">⌂</span><span data-i18n="overview">Overview</span></button>
+      <button class="bottom-nav-item" data-route="weather"><span class="bottom-nav-icon" aria-hidden="true">◉</span><span data-i18n="weather">Weather</span></button>
+      <button class="bottom-nav-item" data-route="crop"><span class="bottom-nav-icon" aria-hidden="true">❋</span><span data-i18n="cropHealth">Crop</span></button>
+      <button class="bottom-nav-item" data-route="market"><span class="bottom-nav-icon" aria-hidden="true">↗</span><span data-i18n="marketPrices">Market</span></button>
+      <button class="bottom-nav-item" data-route="soil"><span class="bottom-nav-icon" aria-hidden="true">▤</span><span data-i18n="soilAnalysis">Soil</span></button>
+    </nav>
+
     <div class="toast-region" id="toast-region" aria-live="polite"></div>
-    <div class="modal-backdrop" id="modal-backdrop" hidden><section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="modal-close" id="modal-close" aria-label="Close">×</button><div class="auth-brand"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M24.8 5.5C14.2 5.7 7.4 9.2 7.4 17.1c0 4 2.8 6.2 6.3 6.2 7.5 0 10.1-8.3 11.1-17.8Z"/><path d="M5.5 27c2.8-6.8 7.4-10.7 14.9-14.7"/></svg></span><strong>smart<span>krishi</span></strong></div><div class="auth-tabs"><button class="auth-tab active" data-auth-tab="login" data-i18n="login">Log in</button><button class="auth-tab" data-auth-tab="signup" data-i18n="signUp">Sign up</button></div><div class="auth-content"><div class="auth-heading"><span class="auth-spark">✦</span><h2 id="auth-title" data-i18n="welcomeBack">Welcome back</h2><p data-i18n="demoAuthIntro">Use any details to preview the demo flow.</p></div><form id="auth-form"><label class="input-field"><span data-i18n="emailAddress">Email address</span><input type="email" id="auth-email" placeholder="you@example.com" required /></label><label class="input-field"><span data-i18n="password">Password</span><input type="password" id="auth-password" placeholder="••••••••" minlength="4" required /></label><label class="input-field auth-name-field" id="auth-name-field" hidden><span data-i18n="fullName">Full name</span><input type="text" id="auth-name" placeholder="Your name" /></label><button class="primary-button wide-button" type="submit" id="auth-submit" data-i18n="continueDemo">Continue with demo <span>→</span></button><p class="auth-footnote" data-i18n="authDisclaimer">Demo only. Credentials are not saved or sent.</p></form><div class="auth-complete" id="auth-complete" hidden><span>✓</span><strong data-i18n="demoSignedIn">You’re in the demo</strong><p data-i18n="demoSignedInSub">This prototype does not create an account or connect to Supabase.</p><button class="primary-button wide-button" id="auth-done" data-i18n="backToFarm">Back to your farm →</button></div></div></section></div>
+    <div class="modal-backdrop" id="modal-backdrop" hidden><section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="modal-close" id="modal-close" aria-label="Close">×</button><div class="auth-brand"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M24.8 5.5C14.2 5.7 7.4 9.2 7.4 17.1c0 4 2.8 6.2 6.3 6.2 7.5 0 10.1-8.3 11.1-17.8Z"/><path d="M5.5 27c2.8-6.8 7.4-10.7 14.9-14.7"/></svg></span><strong>bhumi<span>mitra</span></strong></div><div class="auth-tabs"><button class="auth-tab active" data-auth-tab="login" data-i18n="login">Log in</button><button class="auth-tab" data-auth-tab="signup" data-i18n="signUp">Sign up</button></div><div class="auth-content"><div class="auth-heading"><span class="auth-spark">✦</span><h2 id="auth-title" data-i18n="welcomeBack">Welcome back</h2><p data-i18n="demoAuthIntro">Use any details to preview the demo flow.</p></div><form id="auth-form"><label class="input-field"><span data-i18n="emailAddress">Email address</span><input type="email" id="auth-email" placeholder="you@example.com" required /></label><label class="input-field"><span data-i18n="password">Password</span><input type="password" id="auth-password" placeholder="••••••••" minlength="4" required /></label><label class="input-field auth-name-field" id="auth-name-field" hidden><span data-i18n="fullName">Full name</span><input type="text" id="auth-name" placeholder="Your name" /></label><button class="primary-button wide-button" type="submit" id="auth-submit" data-i18n="continueDemo">Continue with demo <span>→</span></button><p class="auth-footnote" data-i18n="authDisclaimer">Demo only. Credentials are not saved or sent.</p></form><div class="auth-complete" id="auth-complete" hidden><span>✓</span><strong data-i18n="demoSignedIn">You’re in the demo</strong><p data-i18n="demoSignedInSub">This prototype does not create an account or connect to Supabase.</p><button class="primary-button wide-button" id="auth-done" data-i18n="backToFarm">Back to your farm →</button></div></div></section></div>
   </body>
 </html>

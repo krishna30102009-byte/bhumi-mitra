@@ -9,7 +9,12 @@ export function initNavigation() {
   const navigate = (route) => {
     if (!routeLabels[route]) return;
     document.querySelectorAll('.view').forEach((view) => view.classList.toggle('active', view.dataset.view === route));
-    document.querySelectorAll('.nav-item[data-route]').forEach((item) => item.classList.toggle('active', item.dataset.route === route));
+    document.querySelectorAll('.nav-item[data-route], .bottom-nav-item[data-route]').forEach((item) => {
+      const isActive = item.dataset.route === route;
+      item.classList.toggle('active', isActive);
+      if (isActive) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
     document.querySelector('#current-crumb').textContent = translate(routeLabels[route]);
     if (window.location.hash !== `#${route}`) history.replaceState(null, '', `#${route}`);
     document.querySelector('#sidebar')?.classList.remove('mobile-open');

@@ -78,9 +78,9 @@ smart-krishi/
 **Goal:** Complete all 7 core features with polished, responsive, mobile-first UI/UX and rich interactive demo data — working seamlessly on both web and Android.
 
 #### 1A. Core Navigation, Design System & Mobile-First UX
-- [ ] Add a fixed **mobile bottom navigation bar** (Dashboard, Weather, Crop, Market, Soil) for thumb-friendly Android app usage; keep sidebar for tablet/desktop.
-- [ ] Add CSS **safe-area insets** (`env(safe-area-inset-top)`, `env(safe-area-inset-bottom)`) for notched Android screens.
-- [ ] Add **dynamic current date** in the Dashboard greeting (formatted in EN / MR / HI).
+- [x] Add a fixed **mobile bottom navigation bar** (Dashboard, Weather, Crop, Market, Soil) for thumb-friendly Android app usage; keep sidebar for tablet/desktop.
+- [x] Add CSS **safe-area insets** (`env(safe-area-inset-top)`, `env(safe-area-inset-bottom)`) for notched Android screens.
+- [x] Add **dynamic current date** in the Dashboard greeting (formatted in EN / MR / HI).
 - [ ] Standardize design tokens (spacing, card radius, typography scale, high-contrast colors for outdoor sunlight readability).
 - [ ] Support **Keyboard / Screen Reader accessibility** (focus traps in modals, proper `aria-expanded` / `aria-label`, Escape to close).
 

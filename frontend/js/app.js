@@ -170,12 +170,31 @@ function initSearch(navigation, market) {
   });
 }
 
+function updateDashboardDate(language = getLanguage()) {
+  const el = document.querySelector('#dashboard-date');
+  if (!el) return;
+  const localeMap = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' };
+  const locale = localeMap[language] || 'en-IN';
+  try {
+    const formatted = new Intl.DateTimeFormat(locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date());
+    el.textContent = language === 'en' ? formatted.toUpperCase() : formatted;
+  } catch {
+    el.textContent = new Date().toDateString().toUpperCase();
+  }
+}
+
 function initLanguage(navigation, weather, market) {
   const picker = document.querySelector('#language-picker');
   let saved = 'en';
   try { saved = localStorage.getItem('bhumiMitra.language') || 'en'; } catch { /* local storage may be disabled */ }
   picker.value = ['en', 'hi', 'mr'].includes(saved) ? saved : 'en';
   setLanguage(picker.value);
+  updateDashboardDate(picker.value);
   navigation.refresh();
   weather.updateLocation();
   renderForecast();
@@ -184,6 +203,7 @@ function initLanguage(navigation, weather, market) {
   picker.addEventListener('change', () => {
     const language = setLanguage(picker.value);
     try { localStorage.setItem('bhumiMitra.language', language); } catch { /* the interface still works without persistence */ }
+    updateDashboardDate(language);
     navigation.refresh();
     weather.updateLocation();
     renderForecast();
