@@ -1,7 +1,21 @@
 import { cropDemoResults } from './data.js';
 import { translate } from './language.js';
+import { apiRequest, getAuthToken } from './api.js';
 
 const HISTORY_KEY = 'bhumiMitra.cropHistory.v1';
+
+function fileToDataUrl(file) {
+  return new Promise((resolve) => {
+    if (!file || file.size > 2.5 * 1024 * 1024) {
+      resolve('');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
 
 function loadHistory() {
   try {
@@ -34,17 +48,21 @@ export function initCropHealth(showToast) {
     statusEl.textContent = translate(key);
   };
 
+  let serverScans = null;
+
   const renderHistory = () => {
     if (!historyList) return;
-    const items = loadHistory();
+    const items = serverScans !== null ? serverScans : loadHistory();
     if (!items.length) {
       historyList.innerHTML = `<p class="history-empty">${translate('noScansYet')}</p>`;
       return;
     }
     historyList.innerHTML = items.map((entry) => {
-      const result = cropDemoResults[entry.crop] || cropDemoResults.tomato;
-      const cropLabel = translate(entry.crop === 'grape' ? 'grapes' : entry.crop);
-      return `<div class="history-item"><div><strong>${cropLabel} · ${translate(result.diseaseKey)}</strong><small>${entry.fileName || 'Photo'} · ${entry.date}</small></div><span class="fit-pill">${translate('statusSimulated')}</span></div>`;
+      const cropKey = entry.crop || entry.cropType || 'tomato';
+      const result = cropDemoResults[cropKey] || cropDemoResults.tomato;
+      const cropLabel = translate(cropKey === 'grape' ? 'grapes' : cropKey);
+      const dateLabel = entry.date || (entry.createdAt ? new Date(entry.createdAt).toLocaleDateString() : '');
+      return `<div class="history-item"><div><strong>${cropLabel} · ${translate(result.diseaseKey)}</strong><small>${entry.fileName || 'Photo'} · ${dateLabel}</small></div><span class="fit-pill">${translate('statusSimulated')}</span></div>`;
     }).join('');
   };
 
@@ -132,11 +150,29 @@ export function initCropHealth(showToast) {
     document.querySelector('#result-disease').textContent = translate('analysisLoading');
     document.querySelector('#crop-empty').hidden = true;
     document.querySelector('#crop-result').hidden = false;
-    window.setTimeout(() => {
+    window.setTimeout(async () => {
       const key = document.querySelector('#crop-type').value;
       lastResultKey = key;
       renderResult(key);
       updateStatus('statusSimulated');
+      const result = cropDemoResults[key] || cropDemoResults.tomato;
+      if (getAuthToken()) {
+        try {
+          const imageData = await fileToDataUrl(selectedFile);
+          const data = await apiRequest('/api/crop/scans', {
+            method: 'POST',
+            body: JSON.stringify({
+              cropType: key,
+              fileName: selectedFile.name,
+              diagnosis: translate(result.diseaseKey),
+              imageData,
+            }),
+          });
+          if (data.scan) {
+            serverScans = [data.scan, ...(serverScans || [])].slice(0, 15);
+          }
+        } catch { /* fallback below */ }
+      }
       const items = loadHistory();
       items.unshift({ crop: key, fileName: selectedFile.name, date: new Date().toLocaleDateString() });
       saveHistory(items);
@@ -145,6 +181,22 @@ export function initCropHealth(showToast) {
       showToast(translate('reportReady'));
     }, 560);
   });
+
+  const syncFromServer = async () => {
+    if (!getAuthToken()) {
+      serverScans = null;
+      renderHistory();
+      return;
+    }
+    try {
+      const data = await apiRequest('/api/crop/scans');
+      serverScans = data.scans || [];
+      renderHistory();
+    } catch {
+      serverScans = null;
+      renderHistory();
+    }
+  };
 
   renderHistory();
   return {
@@ -155,5 +207,6 @@ export function initCropHealth(showToast) {
         renderResult(lastResultKey);
       }
     },
+    syncFromServer,
   };
 }

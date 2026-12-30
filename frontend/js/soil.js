@@ -1,5 +1,6 @@
 import { soilRecommendations } from './data.js';
 import { translate } from './language.js';
+import { apiRequest, getAuthToken } from './api.js';
 
 const SOIL_KEY = 'bhumiMitra.soilReport.v1';
 const soilLabels = { black: 'blackSoil', loamy: 'loamySoil', sandy: 'sandySoil', clay: 'claySoil', unknown: 'notSure' };
@@ -98,7 +99,7 @@ export function initSoil(showToast) {
     document.querySelector('#soil-photo-button').hidden = true;
   });
 
-  document.querySelector('#soil-analyse').addEventListener('click', () => {
+  document.querySelector('#soil-analyse').addEventListener('click', async () => {
     const ph = document.querySelector('#soil-ph').value.trim();
     if (ph && (Number(ph) < 0 || Number(ph) > 14)) {
       showToast(translate('validPh'), 'error');
@@ -111,6 +112,20 @@ export function initSoil(showToast) {
     lastP = document.querySelector('#soil-p').value.trim();
     lastK = document.querySelector('#soil-k').value.trim();
     statusKey = 'statusUpdated';
+    if (getAuthToken()) {
+      try {
+        await apiRequest('/api/soil/reports', {
+          method: 'POST',
+          body: JSON.stringify({
+            soilType: lastSoilType,
+            ph: lastPh,
+            nitrogen: lastN,
+            phosphorus: lastP,
+            potassium: lastK,
+          }),
+        });
+      } catch { /* fallback to local cache */ }
+    }
     try {
       localStorage.setItem(SOIL_KEY, JSON.stringify({ soilType: lastSoilType, ph: lastPh, n: lastN, p: lastP, k: lastK }));
     } catch { /* ignore */ }
@@ -118,8 +133,30 @@ export function initSoil(showToast) {
     showToast(translate('sampleReportUpdated'));
   });
 
+  const syncFromServer = async () => {
+    if (!getAuthToken()) return;
+    try {
+      const data = await apiRequest('/api/soil/reports');
+      const latest = data.reports?.[0];
+      if (!latest) return;
+      lastSoilType = latest.soilType || 'black';
+      lastPh = latest.ph != null ? String(latest.ph) : '';
+      lastN = latest.nitrogen != null ? String(latest.nitrogen) : '';
+      lastP = latest.phosphorus != null ? String(latest.phosphorus) : '';
+      lastK = latest.potassium != null ? String(latest.potassium) : '';
+      statusKey = 'statusUpdated';
+      document.querySelector('#soil-type').value = lastSoilType;
+      document.querySelector('#soil-ph').value = lastPh;
+      document.querySelector('#soil-n').value = lastN;
+      document.querySelector('#soil-p').value = lastP;
+      document.querySelector('#soil-k').value = lastK;
+      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK);
+    } catch { /* keep local */ }
+  };
+
   renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK);
   return {
     refresh: () => renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK),
+    syncFromServer,
   };
 }

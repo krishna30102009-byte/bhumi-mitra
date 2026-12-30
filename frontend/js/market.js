@@ -1,10 +1,12 @@
 import { demoMarkets, demoBuyers } from './data.js';
 import { translate, translateIn } from './language.js';
+import { apiRequest, getAuthToken } from './api.js';
 
 const icons = { onion: 'onion', grapes: 'grape', tomato: 'tomato', wheat: 'wheat', cotton: 'cotton', soybean: 'soy' };
 const ENQUIRIES_KEY = 'bhumiMitra.enquiries.v1';
 const currency = (value) => `₹${value.toLocaleString('en-IN')}`;
 let activeCropKey = 'onion';
+let serverEnquiries = null;
 
 function loadEnquiries() {
   try {
@@ -113,13 +115,15 @@ function renderBuyers() {
 function renderEnquiries() {
   const container = document.querySelector('#enquiries-list');
   if (!container) return;
-  const items = loadEnquiries();
+  const items = serverEnquiries !== null ? serverEnquiries : loadEnquiries();
   if (!items.length) {
     container.innerHTML = `<p class="history-empty">${translate('noEnquiriesYet')}</p>`;
     return;
   }
-  container.innerHTML = items.map((item) => `
-    <div class="history-item"><div><strong>${item.buyer}</strong><small>${item.message} · ${item.date}</small></div><span class="fit-pill">${translate('statusSample')}</span></div>`).join('');
+  container.innerHTML = items.map((item) => {
+    const dateLabel = item.date || (item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '');
+    return `<div class="history-item"><div><strong>${item.buyer}</strong><small>${item.message} · ${dateLabel}</small></div><span class="fit-pill">${translate('statusSample')}</span></div>`;
+  }).join('');
 }
 
 function syncEnquiryModalText(modal, buyerName = '') {
@@ -144,13 +148,30 @@ function createEnquiryModal(showToast) {
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop || event.target.closest('[data-close-enquiry]')) backdrop.hidden = true;
   });
-  backdrop.querySelector('form').addEventListener('submit', (event) => {
+  backdrop.querySelector('form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
+    const buyer = backdrop.dataset.buyerName || 'Buyer';
+    const message = form.message.value.trim();
+    const name = form.name.value.trim();
+    const phone = form.phone.value.trim();
+
+    if (getAuthToken()) {
+      try {
+        const data = await apiRequest('/api/market/enquiries', {
+          method: 'POST',
+          body: JSON.stringify({ buyer, name, phone, message }),
+        });
+        if (data.enquiry) {
+          serverEnquiries = [data.enquiry, ...(serverEnquiries || [])];
+        }
+      } catch { /* fallback to local */ }
+    }
+
     const items = loadEnquiries();
     items.unshift({
-      buyer: backdrop.dataset.buyerName || 'Buyer',
-      message: form.message.value.trim(),
+      buyer,
+      message,
       date: new Date().toLocaleDateString(),
     });
     saveEnquiries(items);
@@ -184,5 +205,24 @@ export function initMarket(showToast) {
     modal.hidden = false;
     modal.querySelector('input').focus();
   });
-  return { refresh: () => { renderMarkets(); renderBuyers(); renderEnquiries(); syncEnquiryModalText(modal); } };
+  const syncFromServer = async () => {
+    if (!getAuthToken()) {
+      serverEnquiries = null;
+      renderEnquiries();
+      return;
+    }
+    try {
+      const data = await apiRequest('/api/market/enquiries');
+      serverEnquiries = data.enquiries || [];
+      renderEnquiries();
+    } catch {
+      serverEnquiries = null;
+      renderEnquiries();
+    }
+  };
+
+  return {
+    refresh: () => { renderMarkets(); renderBuyers(); renderEnquiries(); syncEnquiryModalText(modal); },
+    syncFromServer,
+  };
 }

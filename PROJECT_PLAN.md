@@ -135,18 +135,18 @@ smart-krishi/
 
 ---
 
-### Phase 2: Backend, Database & Authentication *(In Progress)*
+### Phase 2: Backend, Database & Authentication *(Complete — Local SQLite + Express API)*
 **Goal:** Replace localStorage demos with a secure, real backend API and database.
 
-- [x] **Database Setup (SQLite local + PostgreSQL/Supabase schema):** Designed schema (`backend/db/schema.sql`) and initialized local SQLite database (`backend/db/database.js`) for `farmers`, `sessions`, `soil_reports`, `crop_scans`, and `enquiries`.
-- [x] **Authentication:** Real farmer signup/login (`POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`) with `scrypt` password hashing, bearer session tokens, and live frontend modal integration.
-- [ ] **API Layer (Express.js):** Expand `backend/routes/` with REST endpoints:
+- [x] **Database Setup (SQLite local + PostgreSQL/Supabase schema):** Designed schema (`backend/db/schema.sql`) and initialized local SQLite database (`backend/db/database.js`) for `farmers`, `sessions`, `email_verifications`, `soil_reports`, `crop_scans`, and `enquiries`.
+- [x] **Authentication:** Real farmer signup/login (`POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/verify-email`, `POST /api/auth/resend-verification`, `POST /api/auth/logout`, `GET /api/auth/me`) with `scrypt` password hashing, 6-digit email OTP verification, duplicate email prevention, bearer session tokens, and live frontend modal integration.
+- [x] **API Layer (Express.js):** Expanded `backend/routes/` with REST endpoints:
   - [x] `/api/profile` (GET, PUT)
-  - `/api/weather` (proxy with caching)
-  - `/api/market/prices` & `/api/buyers` & `/api/enquiries`
-  - `/api/soil/reports` (GET, POST)
-  - `/api/crop/scans` (GET, POST + cloud image storage)
-- [ ] **Cloud Storage:** Store uploaded crop leaf photos and optional soil photos securely with size/type validation.
+  - [x] `/api/weather` (proxy with 5-min cache)
+  - [x] `/api/market/prices` & `/api/market/buyers` & `/api/market/enquiries` (GET, POST)
+  - [x] `/api/soil/reports` (GET, POST)
+  - [x] `/api/crop/scans` (GET, POST + image upload storage)
+- [x] **Image Upload Storage:** Store uploaded crop leaf photos safely in `backend/uploads/crops/` with MIME type and size validation (ready for cloud bucket swap in Phase 3).
 - [x] **Environment & Security:** `.env.example` config, CORS policies for web + Capacitor origins, rate limiting on auth, and input validation.
 
 ---

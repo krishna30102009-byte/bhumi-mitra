@@ -4,37 +4,12 @@ import { initWeather, renderForecast } from './weather.js';
 import { initMarket } from './market.js';
 import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
+import { apiRequest, getAuthToken, setAuthToken } from './api.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
-const AUTH_TOKEN_KEY = 'bhumiMitra.authToken.v1';
 let toastTimer;
 let currentAuthUser = null;
-
-function getAuthToken() {
-  try { return localStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch { return ''; }
-}
-
-function setAuthToken(token) {
-  try {
-    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
-    else localStorage.removeItem(AUTH_TOKEN_KEY);
-  } catch { /* ignore */ }
-}
-
-async function apiRequest(url, options = {}) {
-  const token = getAuthToken();
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(url, { ...options, headers });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const err = new Error(data.error || translate('authServerError'));
-    err.status = response.status;
-    err.data = data;
-    throw err;
-  }
-  return data;
-}
+let onAuthChange = () => {};
 
 function showToast(message, type = '') {
   const region = document.querySelector('#toast-region');
@@ -245,6 +220,7 @@ function initAuthModal() {
       currentAuthUser = data.farmer;
       localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
       updateProfileDisplay(data.farmer);
+      onAuthChange();
       verifyForm.hidden = true;
       document.querySelector('#auth-complete').hidden = false;
       showToast(translate('authSignedUpToast'));
@@ -285,6 +261,7 @@ function initAuthModal() {
       currentAuthUser = data.farmer;
       localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
       updateProfileDisplay(data.farmer);
+      onAuthChange();
       form.hidden = true;
       document.querySelector('#auth-complete').hidden = false;
       showToast(translate('authSignedInToast'));
@@ -311,6 +288,7 @@ async function restoreAuthSession() {
       currentAuthUser = data.farmer;
       localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
       updateProfileDisplay(data.farmer);
+      onAuthChange();
     }
   } catch (err) {
     if (err.status === 401) {
@@ -369,6 +347,7 @@ function initProfile() {
     currentAuthUser = null;
     localStorage.removeItem(PROFILE_KEY);
     updateProfileDisplay(getProfile());
+    onAuthChange();
     showToast(translate('signedOut'));
   });
   document.querySelector('#notification-toggle').addEventListener('click', (event) => {
@@ -506,6 +485,11 @@ const weather = initWeather(showToast);
 const market = initMarket(showToast);
 const cropHealth = initCropHealth(showToast);
 const soil = initSoil(showToast);
+onAuthChange = () => {
+  market.syncFromServer();
+  cropHealth.syncFromServer();
+  soil.syncFromServer();
+};
 initAuthModal();
 initProfile();
 initHeader(showToast);

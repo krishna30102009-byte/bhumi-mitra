@@ -8,6 +8,7 @@ android/app/build/
 android/.gradle/
 android/.idea/
 backend/data/
+backend/uploads/
 *.db
 *.db-wal
 *.db-shm

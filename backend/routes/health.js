@@ -7,8 +7,16 @@ router.get('/health', (_request, response) => {
   response.json({
     status: 'ok',
     app: 'Bhumi Mitra',
-    stage: 'phase-2a-auth-db',
-    integrations: { database: 'sqlite', auth: true, weather: false, cropAnalysis: false, market: false },
+    stage: 'phase-2b-full-api',
+    integrations: {
+      database: 'sqlite',
+      auth: true,
+      profile: true,
+      soil: true,
+      cropScans: true,
+      market: true,
+      weather: true,
+    },
   });
 });
 

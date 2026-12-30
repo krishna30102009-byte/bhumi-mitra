@@ -4,10 +4,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import healthRouter from './routes/health.js';
 import authRouter from './routes/auth.js';
 import profileRouter from './routes/profile.js';
+import soilRouter from './routes/soil.js';
+import cropRouter from './routes/crop.js';
+import marketRouter from './routes/market.js';
+import weatherRouter from './routes/weather.js';
 
 const currentFile = fileURLToPath(import.meta.url);
 const currentDirectory = path.dirname(currentFile);
 const frontendDirectory = path.resolve(currentDirectory, '../frontend');
+const uploadsDirectory = path.resolve(currentDirectory, './uploads');
 
 const allowedOrigins = new Set(
   (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost,capacitor://localhost')
@@ -28,10 +33,15 @@ app.use((request, response, next) => {
   if (request.method === 'OPTIONS') return response.sendStatus(204);
   return next();
 });
-app.use(express.json({ limit: '512kb' }));
+app.use(express.json({ limit: '5mb' }));
+app.use('/uploads', express.static(uploadsDirectory));
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/profile', profileRouter);
+app.use('/api/soil', soilRouter);
+app.use('/api/crop', cropRouter);
+app.use('/api/market', marketRouter);
+app.use('/api/weather', weatherRouter);
 app.use(express.static(frontendDirectory));
 app.get('*', (_request, response) => response.sendFile(path.join(frontendDirectory, 'index.html')));
 
