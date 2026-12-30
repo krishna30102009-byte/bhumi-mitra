@@ -26,9 +26,10 @@ function buildOtpHtml(name, code) {
 
 async function sendViaSmtp({ to, name, code }) {
   const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
-  if (!user || !pass) return null;
+  const rawPass = process.env.SMTP_PASS?.trim();
+  if (!user || !rawPass) return null;
 
+  const pass = rawPass.replace(/\s+/g, '');
   const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
@@ -41,13 +42,20 @@ async function sendViaSmtp({ to, name, code }) {
     auth: { user, pass },
   });
 
-  await transporter.sendMail({
-    from,
-    to,
-    subject: 'Bhumi Mitra — Your 6-digit verification OTP',
-    text: `Namaste ${name || 'Farmer'}, your Bhumi Mitra verification OTP is ${code}. It expires in 15 minutes.`,
-    html: buildOtpHtml(name, code),
-  });
+  try {
+    await transporter.sendMail({
+      from,
+      to,
+      subject: 'Bhumi Mitra — Your 6-digit verification OTP',
+      text: `Namaste ${name || 'Farmer'}, your Bhumi Mitra verification OTP is ${code}. It expires in 15 minutes.`,
+      html: buildOtpHtml(name, code),
+    });
+  } catch (err) {
+    if (err?.responseCode === 535 || err?.code === 'EAUTH') {
+      throw new Error('Gmail SMTP login failed (535). In .env, set SMTP_PASS to a 16-character Google App Password (requires 2-Step Verification), not your normal Gmail password.');
+    }
+    throw err;
+  }
 
   return 'smtp';
 }
