@@ -2,7 +2,10 @@ import { demoMarkets, demoBuyers } from './data.js';
 import { getLanguage, translate, translateIn } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
 
-const icons = { onion: 'onion', grapes: 'grape', tomato: 'tomato', wheat: 'wheat', cotton: 'cotton', soybean: 'soy' };
+const icons = {
+  onion: 'onion', grapes: 'grape', tomato: 'tomato', wheat: 'wheat', cotton: 'cotton', soybean: 'soy',
+  pomegranate: 'grape', sugarcane: 'wheat', tur: 'soy', banana: 'grape', chilli: 'tomato', potato: 'onion',
+};
 const ENQUIRIES_KEY = 'bhumiMitra.enquiries.v1';
 const currency = (value) => `₹${value.toLocaleString('en-IN')}`;
 let activeCropKey = 'onion';

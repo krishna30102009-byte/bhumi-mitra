@@ -2,7 +2,11 @@ import { getLanguage, translate } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
 
 const SOIL_KEY = 'bhumiMitra.soilReport.v1';
-const soilLabels = { black: 'blackSoil', loamy: 'loamySoil', sandy: 'sandySoil', clay: 'claySoil', unknown: 'notSure' };
+const soilLabels = {
+  black: 'blackSoil', medium_black: 'mediumBlackSoil', red: 'redSoil',
+  loamy: 'loamySoil', sandy: 'sandySoil', clay: 'claySoil',
+  alluvial: 'alluvialSoil', saline: 'salineSoil', unknown: 'notSure', other: 'otherOption',
+};
 
 function classifyPh(ph) {
   const num = Number(ph);
@@ -54,6 +58,14 @@ export function initSoil(showToast) {
 
   const preview = document.querySelector('#soil-preview');
   const noticeEl = document.querySelector('#soil-ai-notice');
+  const soilSelect = document.querySelector('#soil-type');
+  const soilCustomWrap = document.querySelector('#soil-custom-wrap');
+  const soilCustomInput = document.querySelector('#soil-type-custom');
+
+  soilSelect?.addEventListener('change', () => {
+    if (soilCustomWrap) soilCustomWrap.hidden = soilSelect.value !== 'other';
+    if (soilSelect.value === 'other') soilCustomInput?.focus();
+  });
 
   const renderSoilReport = (soilType, ph, n = lastN, p = lastP, k = lastK, analysis = lastAnalysis, errorInfo = null) => {
     document.querySelector('#soil-result-type').textContent = translate(soilLabels[soilType] || 'blackSoil');
@@ -123,7 +135,8 @@ export function initSoil(showToast) {
       document.querySelector('#soil-ph').focus();
       return;
     }
-    lastSoilType = document.querySelector('#soil-type').value;
+    lastSoilType = soilSelect.value;
+    const customSoil = lastSoilType === 'other' ? (soilCustomInput?.value.trim() || '') : '';
     lastPh = ph;
     lastN = document.querySelector('#soil-n').value.trim();
     lastP = document.querySelector('#soil-p').value.trim();
@@ -137,6 +150,7 @@ export function initSoil(showToast) {
         method: 'POST',
         body: JSON.stringify({
           soilType: lastSoilType,
+          customSoil,
           ph: lastPh,
           nitrogen: lastN,
           phosphorus: lastP,

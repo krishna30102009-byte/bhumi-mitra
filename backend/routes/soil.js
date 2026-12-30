@@ -4,7 +4,9 @@ import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { callGeminiJson, isGeminiConfigured } from '../utils/gemini.js';
 
 const router = Router();
-const VALID_SOIL_TYPES = new Set(['black', 'loamy', 'sandy', 'clay', 'unknown']);
+const VALID_SOIL_TYPES = new Set([
+  'black', 'medium_black', 'red', 'loamy', 'sandy', 'clay', 'alluvial', 'saline', 'unknown', 'other',
+]);
 
 function toOptionalNumber(value) {
   if (value === '' || value === null || value === undefined) return null;
@@ -25,9 +27,9 @@ router.get('/reports', requireAuth, (request, response) => {
 });
 
 router.post('/reports', requireAuth, (request, response) => {
-  const soilType = String(request.body?.soilType || 'unknown').trim();
-  if (!VALID_SOIL_TYPES.has(soilType)) {
-    return response.status(400).json({ error: 'Invalid soil type.' });
+  const soilType = String(request.body?.soilType || 'unknown').trim().slice(0, 60);
+  if (!soilType) {
+    return response.status(400).json({ error: 'Soil type is required.' });
   }
 
   const ph = toOptionalNumber(request.body?.ph);
@@ -56,12 +58,14 @@ router.post('/reports', requireAuth, (request, response) => {
 });
 
 router.post('/analyze', optionalAuth, async (request, response) => {
-  const soilType = String(request.body?.soilType || 'unknown').trim();
+  const rawSoilType = String(request.body?.soilType || 'unknown').trim().slice(0, 60);
+  const customSoil = String(request.body?.customSoil || '').trim().slice(0, 80);
+  const soilType = rawSoilType === 'other' && customSoil ? customSoil : rawSoilType;
   const language = String(request.body?.language || 'en').trim();
   const district = String(request.body?.district || 'Maharashtra').trim();
 
-  if (!VALID_SOIL_TYPES.has(soilType)) {
-    return response.status(400).json({ error: 'Invalid soil type.' });
+  if (!rawSoilType || (!VALID_SOIL_TYPES.has(rawSoilType) && !customSoil)) {
+    return response.status(400).json({ error: 'Please select or enter a soil type.' });
   }
 
   const ph = toOptionalNumber(request.body?.ph);

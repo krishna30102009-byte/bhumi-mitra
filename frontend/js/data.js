@@ -79,6 +79,12 @@ export const demoMarkets = [
   { crop: 'Wheat', key: 'wheat', category: 'grain', icon: '✣', market: 'Pune APMC', min: 2250, max: 2700, modal: 2475, change: '+1.8%', trend: 'up', bars: [6, 8, 7, 10, 9, 12, 13], series: [2380, 2410, 2395, 2430, 2445, 2460, 2475] },
   { crop: 'Cotton', key: 'cotton', category: 'grain', icon: '✿', market: 'Lasalgaon APMC', min: 6700, max: 7350, modal: 7100, change: '-2.3%', trend: 'down', bars: [14, 13, 12, 13, 10, 9, 8], series: [7280, 7250, 7210, 7220, 7170, 7140, 7100] },
   { crop: 'Soybean', key: 'soybean', category: 'grain', icon: '❋', market: 'Pune APMC', min: 4150, max: 4620, modal: 4380, change: '+3.1%', trend: 'up', bars: [5, 7, 8, 7, 10, 11, 12], series: [4210, 4240, 4265, 4290, 4320, 4355, 4380] },
+  { crop: 'Pomegranate', key: 'pomegranate', category: 'fruit', icon: '◈', market: 'Solapur APMC', min: 6500, max: 11200, modal: 8900, change: '+5.4%', trend: 'up', bars: [6, 8, 9, 10, 12, 13, 15], series: [8100, 8250, 8400, 8550, 8650, 8780, 8900] },
+  { crop: 'Sugarcane', key: 'sugarcane', category: 'grain', icon: '▤', market: 'Kolhapur APMC', min: 2950, max: 3400, modal: 3180, change: '+1.2%', trend: 'up', bars: [7, 8, 8, 9, 10, 11, 12], series: [3090, 3110, 3120, 3140, 3150, 3165, 3180] },
+  { crop: 'Tur (Pigeon Pea)', key: 'tur', category: 'grain', icon: '✦', market: 'Nagpur APMC', min: 8200, max: 9850, modal: 9100, change: '+2.9%', trend: 'up', bars: [6, 7, 9, 10, 11, 13, 14], series: [8720, 8800, 8860, 8920, 8990, 9050, 9100] },
+  { crop: 'Banana', key: 'banana', category: 'fruit', icon: '☾', market: 'Jalgaon APMC', min: 1200, max: 2100, modal: 1650, change: '-1.1%', trend: 'down', bars: [13, 12, 11, 12, 10, 9, 8], series: [1730, 1710, 1700, 1685, 1675, 1660, 1650] },
+  { crop: 'Green Chilli', key: 'chilli', category: 'vegetable', icon: '✧', market: 'Pune APMC', min: 3200, max: 5400, modal: 4300, change: '+6.1%', trend: 'up', bars: [5, 7, 8, 10, 12, 14, 15], series: [3880, 3960, 4050, 4120, 4190, 4250, 4300] },
+  { crop: 'Potato', key: 'potato', category: 'vegetable', icon: '●', market: 'Pune APMC', min: 1500, max: 2250, modal: 1850, change: '+0.8%', trend: 'up', bars: [8, 9, 8, 9, 10, 10, 11], series: [1810, 1815, 1825, 1830, 1835, 1842, 1850] },
 ];
 
 export const demoBuyers = [

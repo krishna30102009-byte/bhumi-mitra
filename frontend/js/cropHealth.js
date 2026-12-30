@@ -33,6 +33,9 @@ function saveHistory(items) {
 export function initCropHealth(showToast) {
   const input = document.querySelector('#crop-file');
   const cameraInput = document.querySelector('#crop-camera-file');
+  const cropSelect = document.querySelector('#crop-type');
+  const customWrap = document.querySelector('#crop-custom-wrap');
+  const customInput = document.querySelector('#crop-type-custom');
   const drop = document.querySelector('#crop-drop-zone');
   const preview = document.querySelector('#crop-preview');
   const analyse = document.querySelector('#crop-analyse');
@@ -147,9 +150,21 @@ export function initCropHealth(showToast) {
   }));
   drop.addEventListener('drop', (event) => setImage(event.dataTransfer?.files?.[0]));
 
+  cropSelect?.addEventListener('change', () => {
+    if (customWrap) customWrap.hidden = cropSelect.value !== 'other';
+    if (cropSelect.value === 'other') customInput?.focus();
+  });
+
   analyse.addEventListener('click', async () => {
     if (!selectedFile) {
       showToast(translate('imageRequired'), 'error');
+      return;
+    }
+    const selectedKey = cropSelect.value;
+    const cropType = selectedKey === 'other' ? (customInput?.value.trim() || '') : selectedKey;
+    if (!cropType) {
+      showToast(translate('customCropRequired'), 'error');
+      customInput?.focus();
       return;
     }
     const imageData = await fileToDataUrl(selectedFile);
@@ -164,7 +179,6 @@ export function initCropHealth(showToast) {
     document.querySelector('#crop-empty').hidden = true;
     document.querySelector('#crop-result').hidden = false;
 
-    const cropType = document.querySelector('#crop-type').value;
     try {
       const data = await apiRequest('/api/crop/analyze', {
         method: 'POST',
