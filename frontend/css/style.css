@@ -68,3 +68,19 @@
   .bottom-nav-item.active .bottom-nav-icon{background:var(--green-pale)}
   .bottom-nav-item:active{background:rgba(46,104,72,.08)}
 }
+
+/* Phase 1C: Interactive market rows, history panels, soil tags, camera upload */
+.upload-buttons{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.clickable-row{cursor:pointer;transition:background-color .14s ease}
+.clickable-row:hover{background:#f3f7f1}
+.market-row-selected{background:var(--green-pale)!important}
+.history-panel{margin-top:16px}
+.history-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.history-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfcfa}
+.history-item strong{display:block;font-size:12px;color:var(--ink)}
+.history-item small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.history-empty{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.nutri-tag{display:inline-flex;align-items:center;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.03em;padding:2px 6px;border-radius:999px;margin-left:4px;vertical-align:middle}
+.nutri-low{background:#fff3e5;color:#a95b14}
+.nutri-opt{background:#e7f4e8;color:#24603d}
+.nutri-high{background:#edeafa;color:#553ca8}

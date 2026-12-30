@@ -19,10 +19,19 @@ function showToast(message, type = '') {
 }
 
 function getProfile() {
+  const defaults = {
+    name: 'Ramesh Kumar',
+    phone: '+91 98765 43210',
+    district: 'Nashik',
+    state: 'Maharashtra',
+    farmSize: '4.5',
+    primaryCrops: 'Onion, Grapes',
+    notificationsOn: true,
+  };
   try {
-    return { name: 'Ramesh Kumar', phone: '+91 98765 43210', district: 'Nashik', state: 'Maharashtra', ...JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') };
+    return { ...defaults, ...JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') };
   } catch {
-    return { name: 'Ramesh Kumar', phone: '+91 98765 43210', district: 'Nashik', state: 'Maharashtra' };
+    return defaults;
   }
 }
 
@@ -36,6 +45,20 @@ function updateProfileDisplay(profile) {
   document.querySelector('#profile-phone').value = profile.phone || '';
   document.querySelector('#profile-district').value = profile.district || '';
   document.querySelector('#profile-state').value = profile.state || 'Maharashtra';
+  const sizeInput = document.querySelector('#profile-farm-size');
+  const cropsInput = document.querySelector('#profile-primary-crops');
+  if (sizeInput) sizeInput.value = profile.farmSize || '4.5';
+  if (cropsInput) cropsInput.value = profile.primaryCrops || 'Onion, Grapes';
+  const statSize = document.querySelector('#profile-stat-size');
+  const statCrops = document.querySelector('#profile-stat-crops');
+  if (statSize) statSize.textContent = profile.farmSize || '4.5';
+  if (statCrops) statCrops.textContent = profile.primaryCrops || 'Onion, Grapes';
+  const toggle = document.querySelector('#notification-toggle');
+  if (toggle) {
+    const isOn = profile.notificationsOn !== false;
+    toggle.classList.toggle('on', isOn);
+    toggle.setAttribute('aria-checked', String(isOn));
+  }
   document.querySelector('#header-name').textContent = name.split(/\s+/).slice(0, 2).join(' ');
   document.querySelector('#welcome-name').textContent = name.split(/\s+/)[0];
   document.querySelector('#profile-display-name').textContent = name;
@@ -87,6 +110,9 @@ function initProfile() {
       phone: document.querySelector('#profile-phone').value.trim(),
       district: document.querySelector('#profile-district').value.trim(),
       state: document.querySelector('#profile-state').value,
+      farmSize: document.querySelector('#profile-farm-size')?.value.trim() || '4.5',
+      primaryCrops: document.querySelector('#profile-primary-crops')?.value.trim() || 'Onion, Grapes',
+      notificationsOn: document.querySelector('#notification-toggle')?.classList.contains('on') !== false,
     };
     if (!profile.name) {
       showToast(translate('profileRequired'), 'error');
@@ -103,7 +129,20 @@ function initProfile() {
     const button = event.currentTarget;
     const isOn = button.classList.toggle('on');
     button.setAttribute('aria-checked', String(isOn));
+    try {
+      const current = getProfile();
+      localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...current, notificationsOn: isOn }));
+    } catch { /* ignore */ }
     showToast(isOn ? translate('notificationsTitle') : translate('markReadDone'));
+  });
+  document.querySelector('#reset-demo-btn')?.addEventListener('click', () => {
+    try {
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('bhumiMitra.')) localStorage.removeItem(key);
+      });
+    } catch { /* ignore */ }
+    showToast(translate('demoDataReset'));
+    window.setTimeout(() => window.location.reload(), 600);
   });
 }
 

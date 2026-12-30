@@ -2,7 +2,22 @@ import { demoMarkets, demoBuyers } from './data.js';
 import { translate, translateIn } from './language.js';
 
 const icons = { onion: 'onion', grapes: 'grape', tomato: 'tomato', wheat: 'wheat', cotton: 'cotton', soybean: 'soy' };
+const ENQUIRIES_KEY = 'bhumiMitra.enquiries.v1';
 const currency = (value) => `₹${value.toLocaleString('en-IN')}`;
+let activeCropKey = 'onion';
+
+function loadEnquiries() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ENQUIRIES_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveEnquiries(items) {
+  try { localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(items.slice(0, 10))); } catch { /* ignore */ }
+}
 
 function matchesQuery(row, query) {
   if (!query) return true;
@@ -16,21 +31,73 @@ function matchesQuery(row, query) {
   return haystacks.some((text) => text.toLocaleLowerCase().includes(query));
 }
 
+function updateTrendChart(cropKey = activeCropKey) {
+  const row = demoMarkets.find((item) => item.key === cropKey) || demoMarkets[0];
+  if (!row) return;
+  activeCropKey = row.key;
+
+  const titleEl = document.querySelector('#trend-crop-title');
+  const priceEl = document.querySelector('#trend-crop-price');
+  const changeEl = document.querySelector('#trend-crop-change');
+  const summaryEl = document.querySelector('#trend-crop-summary');
+  const yLabelsEl = document.querySelector('#trend-y-labels');
+  const pathEl = document.querySelector('#trend-chart-path');
+  const areaEl = document.querySelector('#trend-chart-area');
+  const dotEl = document.querySelector('#trend-chart-dot');
+
+  if (titleEl) titleEl.textContent = `${translate(row.key)} · ${row.market}`;
+  if (priceEl) priceEl.textContent = currency(row.modal);
+  if (changeEl) {
+    changeEl.textContent = `${row.trend === 'up' ? '↑' : '↓'} ${row.change.replace(/[+-]/, '')}`;
+    changeEl.className = row.trend === 'up' ? 'positive' : 'negative';
+  }
+  if (summaryEl) summaryEl.textContent = translate(row.trend === 'up' ? 'trendUpSummary' : 'trendDownSummary');
+
+  const series = row.series || [row.min, row.modal, row.max];
+  const minVal = Math.min(...series) * 0.96;
+  const maxVal = Math.max(...series) * 1.04;
+  const range = Math.max(1, maxVal - minVal);
+  if (yLabelsEl) {
+    const step = range / 3;
+    const fmt = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`);
+    yLabelsEl.innerHTML = [maxVal, maxVal - step, minVal + step, minVal].map((v) => `<span>${fmt(v)}</span>`).join('');
+  }
+  const points = series.map((val, i) => {
+    const x = Math.round((i / (series.length - 1)) * 360);
+    const y = Math.round(138 - ((val - minVal) / range) * 116);
+    return [x, y];
+  });
+  const lineD = points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ');
+  const areaD = `${lineD} V155 H0 Z`;
+  const [lastX, lastY] = points[points.length - 1];
+  if (pathEl) pathEl.setAttribute('d', lineD);
+  if (areaEl) areaEl.setAttribute('d', areaD);
+  if (dotEl) {
+    dotEl.setAttribute('cx', String(lastX));
+    dotEl.setAttribute('cy', String(lastY));
+  }
+}
+
 export function renderMarkets() {
   const body = document.querySelector('#market-table-body');
   const query = document.querySelector('#crop-search').value.trim().toLocaleLowerCase();
   const category = document.querySelector('#market-filter').value;
   const market = document.querySelector('#mandi-filter').value;
+  const sortMode = document.querySelector('#market-sort')?.value || 'default';
   const matches = demoMarkets.filter((row) => matchesQuery(row, query)
     && (category === 'all' || row.category === category)
     && (market === 'all' || row.market === market));
+  if (sortMode === 'high') matches.sort((a, b) => b.modal - a.modal);
+  if (sortMode === 'low') matches.sort((a, b) => a.modal - b.modal);
   body.innerHTML = matches.map((row) => {
     const bars = row.bars.map((height) => `<i style="height:${height}px"></i>`).join('');
-    return `<tr><td><span class="commodity-cell"><span class="table-commodity ${icons[row.key]}">${row.icon}</span>${translate(row.key)}</span></td><td>${row.market}</td><td>${currency(row.min)}</td><td>${currency(row.max)}</td><td class="modal-price">${currency(row.modal)}</td><td><span class="trend-bars ${row.trend === 'down' ? 'down' : ''}">${bars}</span></td></tr>`;
+    const selectedClass = row.key === activeCropKey ? 'market-row-selected' : '';
+    return `<tr class="clickable-row ${selectedClass}" data-crop-key="${row.key}"><td><span class="commodity-cell"><span class="table-commodity ${icons[row.key]}">${row.icon}</span>${translate(row.key)}</span></td><td>${row.market}</td><td>${currency(row.min)}</td><td>${currency(row.max)}</td><td class="modal-price">${currency(row.modal)}</td><td><span class="trend-bars ${row.trend === 'down' ? 'down' : ''}">${bars}</span></td></tr>`;
   }).join('');
   document.querySelector('#market-count').textContent = `${matches.length} ${translate('cropsCount')}`;
   document.querySelector('#market-empty').hidden = matches.length > 0;
   body.closest('table').hidden = matches.length === 0;
+  updateTrendChart(activeCropKey);
 }
 
 function renderBuyers() {
@@ -41,6 +108,18 @@ function renderBuyers() {
       <p class="buyer-detail">${translate(buyer.detailKey)}</p>
       <div class="buyer-card-bottom"><span>${translate('demoListing')}</span><button type="button" data-enquiry="${buyer.name}">${translate('sendEnquiry')} →</button></div>
     </article>`).join('');
+}
+
+function renderEnquiries() {
+  const container = document.querySelector('#enquiries-list');
+  if (!container) return;
+  const items = loadEnquiries();
+  if (!items.length) {
+    container.innerHTML = `<p class="history-empty">${translate('noEnquiriesYet')}</p>`;
+    return;
+  }
+  container.innerHTML = items.map((item) => `
+    <div class="history-item"><div><strong>${item.buyer}</strong><small>${item.message} · ${item.date}</small></div><span class="fit-pill">${translate('statusSample')}</span></div>`).join('');
 }
 
 function syncEnquiryModalText(modal, buyerName = '') {
@@ -67,6 +146,16 @@ function createEnquiryModal(showToast) {
   });
   backdrop.querySelector('form').addEventListener('submit', (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const items = loadEnquiries();
+    items.unshift({
+      buyer: backdrop.dataset.buyerName || 'Buyer',
+      message: form.message.value.trim(),
+      date: new Date().toLocaleDateString(),
+    });
+    saveEnquiries(items);
+    renderEnquiries();
+    form.message.value = '';
     backdrop.hidden = true;
     showToast(translate('enquirySaved'));
   });
@@ -77,8 +166,16 @@ export function initMarket(showToast) {
   document.querySelector('#crop-search').addEventListener('input', renderMarkets);
   document.querySelector('#market-filter').addEventListener('change', renderMarkets);
   document.querySelector('#mandi-filter').addEventListener('change', renderMarkets);
+  document.querySelector('#market-sort')?.addEventListener('change', renderMarkets);
+  document.querySelector('#market-table-body').addEventListener('click', (event) => {
+    const tr = event.target.closest('tr[data-crop-key]');
+    if (!tr) return;
+    activeCropKey = tr.dataset.cropKey;
+    renderMarkets();
+  });
   renderMarkets();
   renderBuyers();
+  renderEnquiries();
   const modal = createEnquiryModal(showToast);
   document.querySelector('#buyer-grid').addEventListener('click', (event) => {
     const button = event.target.closest('[data-enquiry]');
@@ -87,5 +184,5 @@ export function initMarket(showToast) {
     modal.hidden = false;
     modal.querySelector('input').focus();
   });
-  return { refresh: () => { renderMarkets(); renderBuyers(); syncEnquiryModalText(modal); } };
+  return { refresh: () => { renderMarkets(); renderBuyers(); renderEnquiries(); syncEnquiryModalText(modal); } };
 }

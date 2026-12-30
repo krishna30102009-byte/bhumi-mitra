@@ -1,12 +1,29 @@
 import { cropDemoResults } from './data.js';
 import { translate } from './language.js';
 
+const HISTORY_KEY = 'bhumiMitra.cropHistory.v1';
+
+function loadHistory() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(items) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 5))); } catch { /* ignore */ }
+}
+
 export function initCropHealth(showToast) {
   const input = document.querySelector('#crop-file');
+  const cameraInput = document.querySelector('#crop-camera-file');
   const drop = document.querySelector('#crop-drop-zone');
   const preview = document.querySelector('#crop-preview');
   const analyse = document.querySelector('#crop-analyse');
   const statusEl = document.querySelector('#crop-status');
+  const historyList = document.querySelector('#crop-history-list');
   let objectUrl = '';
   let selectedFile = null;
   let statusKey = 'statusWaiting';
@@ -15,6 +32,20 @@ export function initCropHealth(showToast) {
   const updateStatus = (key) => {
     statusKey = key;
     statusEl.textContent = translate(key);
+  };
+
+  const renderHistory = () => {
+    if (!historyList) return;
+    const items = loadHistory();
+    if (!items.length) {
+      historyList.innerHTML = `<p class="history-empty">${translate('noScansYet')}</p>`;
+      return;
+    }
+    historyList.innerHTML = items.map((entry) => {
+      const result = cropDemoResults[entry.crop] || cropDemoResults.tomato;
+      const cropLabel = translate(entry.crop === 'grape' ? 'grapes' : entry.crop);
+      return `<div class="history-item"><div><strong>${cropLabel} · ${translate(result.diseaseKey)}</strong><small>${entry.fileName || 'Photo'} · ${entry.date}</small></div><span class="fit-pill">${translate('statusSimulated')}</span></div>`;
+    }).join('');
   };
 
   const renderResult = (key) => {
@@ -30,6 +61,7 @@ export function initCropHealth(showToast) {
     selectedFile = null;
     lastResultKey = '';
     input.value = '';
+    if (cameraInput) cameraInput.value = '';
     preview.hidden = true;
     drop.hidden = false;
     analyse.disabled = true;
@@ -53,7 +85,8 @@ export function initCropHealth(showToast) {
     selectedFile = file;
     lastResultKey = '';
     preview.querySelector('img').src = objectUrl;
-    document.querySelector('#crop-file-name').textContent = file.name;
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    document.querySelector('#crop-file-name').textContent = `${file.name} (${sizeKb} KB)`;
     preview.hidden = false;
     drop.hidden = true;
     analyse.disabled = false;
@@ -63,6 +96,10 @@ export function initCropHealth(showToast) {
   };
 
   document.querySelector('#crop-browse').addEventListener('click', () => input.click());
+  document.querySelector('#crop-camera-btn')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    cameraInput?.click();
+  });
   drop.addEventListener('click', (event) => {
     if (!event.target.closest('button')) input.click();
   });
@@ -73,6 +110,7 @@ export function initCropHealth(showToast) {
     }
   });
   input.addEventListener('change', () => setImage(input.files?.[0]));
+  cameraInput?.addEventListener('change', () => setImage(cameraInput.files?.[0]));
   document.querySelector('#crop-remove').addEventListener('click', clearImage);
   ['dragenter', 'dragover'].forEach((name) => drop.addEventListener(name, (event) => {
     event.preventDefault();
@@ -99,14 +137,20 @@ export function initCropHealth(showToast) {
       lastResultKey = key;
       renderResult(key);
       updateStatus('statusSimulated');
+      const items = loadHistory();
+      items.unshift({ crop: key, fileName: selectedFile.name, date: new Date().toLocaleDateString() });
+      saveHistory(items);
+      renderHistory();
       analyse.disabled = false;
       showToast(translate('reportReady'));
     }, 560);
   });
 
+  renderHistory();
   return {
     refresh: () => {
       updateStatus(statusKey);
+      renderHistory();
       if (lastResultKey && !document.querySelector('#crop-result').hidden) {
         renderResult(lastResultKey);
       }
