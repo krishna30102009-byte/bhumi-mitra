@@ -48,9 +48,14 @@ export function initSoil(showToast) {
   let lastN = saved.n || '';
   let lastP = saved.p || '';
   let lastK = saved.k || '';
+  let lastCustomSoil = saved.customSoil || '';
   let lastAnalysis = saved.analysis || null;
 
   if (saved.soilType) document.querySelector('#soil-type').value = saved.soilType;
+  if (saved.customSoil && document.querySelector('#soil-type-custom')) {
+    document.querySelector('#soil-type-custom').value = saved.customSoil;
+    document.querySelector('#soil-custom-wrap').hidden = saved.soilType !== 'other';
+  }
   if (saved.ph) document.querySelector('#soil-ph').value = saved.ph;
   if (saved.n) document.querySelector('#soil-n').value = saved.n;
   if (saved.p) document.querySelector('#soil-p').value = saved.p;
@@ -67,8 +72,10 @@ export function initSoil(showToast) {
     if (soilSelect.value === 'other') soilCustomInput?.focus();
   });
 
-  const renderSoilReport = (soilType, ph, n = lastN, p = lastP, k = lastK, analysis = lastAnalysis, errorInfo = null) => {
-    document.querySelector('#soil-result-type').textContent = translate(soilLabels[soilType] || 'blackSoil');
+  const renderSoilReport = (soilType, ph, n = lastN, p = lastP, k = lastK, analysis = lastAnalysis, errorInfo = null, customSoil = lastCustomSoil) => {
+    document.querySelector('#soil-result-type').textContent = soilType === 'other' && customSoil
+      ? customSoil
+      : translate(soilLabels[soilType] || 'blackSoil');
     const phInfo = ph ? classifyPh(ph) : null;
     document.querySelector('#soil-result-ph').innerHTML = ph && phInfo
       ? `${translate('soilPh')}: <strong>${ph}</strong> · <em class="nutri-tag nutri-${phInfo.tone}">${translate(phInfo.labelKey)}</em>`
@@ -136,7 +143,8 @@ export function initSoil(showToast) {
       return;
     }
     lastSoilType = soilSelect.value;
-    const customSoil = lastSoilType === 'other' ? (soilCustomInput?.value.trim() || '') : '';
+    lastCustomSoil = lastSoilType === 'other' ? (soilCustomInput?.value.trim() || '') : '';
+    const customSoil = lastCustomSoil;
     lastPh = ph;
     lastN = document.querySelector('#soil-n').value.trim();
     lastP = document.querySelector('#soil-p').value.trim();
@@ -162,9 +170,9 @@ export function initSoil(showToast) {
       lastAnalysis = data.analysis;
       statusKey = 'aiBadge';
       try {
-        localStorage.setItem(SOIL_KEY, JSON.stringify({ soilType: lastSoilType, ph: lastPh, n: lastN, p: lastP, k: lastK, analysis: lastAnalysis }));
+        localStorage.setItem(SOIL_KEY, JSON.stringify({ soilType: lastSoilType, customSoil: lastCustomSoil, ph: lastPh, n: lastN, p: lastP, k: lastK, analysis: lastAnalysis }));
       } catch { /* ignore */ }
-      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, lastAnalysis);
+      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, lastAnalysis, null, lastCustomSoil);
       showToast(translate('sampleReportUpdated'));
     } catch (err) {
       lastAnalysis = null;
