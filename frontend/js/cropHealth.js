@@ -1,12 +1,12 @@
 import { cropDemoResults } from './data.js';
-import { translate } from './language.js';
+import { getLanguage, translate } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
 
 const HISTORY_KEY = 'bhumiMitra.cropHistory.v1';
 
 function fileToDataUrl(file) {
   return new Promise((resolve) => {
-    if (!file || file.size > 2.5 * 1024 * 1024) {
+    if (!file || file.size > 2.8 * 1024 * 1024) {
       resolve('');
       return;
     }
@@ -41,14 +41,12 @@ export function initCropHealth(showToast) {
   let objectUrl = '';
   let selectedFile = null;
   let statusKey = 'statusWaiting';
-  let lastResultKey = '';
+  let serverScans = null;
 
   const updateStatus = (key) => {
     statusKey = key;
     statusEl.textContent = translate(key);
   };
-
-  let serverScans = null;
 
   const renderHistory = () => {
     if (!historyList) return;
@@ -59,25 +57,35 @@ export function initCropHealth(showToast) {
     }
     historyList.innerHTML = items.map((entry) => {
       const cropKey = entry.crop || entry.cropType || 'tomato';
-      const result = cropDemoResults[cropKey] || cropDemoResults.tomato;
       const cropLabel = translate(cropKey === 'grape' ? 'grapes' : cropKey);
+      const diagnosis = entry.diagnosis || translate((cropDemoResults[cropKey] || cropDemoResults.tomato).diseaseKey);
       const dateLabel = entry.date || (entry.createdAt ? new Date(entry.createdAt).toLocaleDateString() : '');
-      return `<div class="history-item"><div><strong>${cropLabel} · ${translate(result.diseaseKey)}</strong><small>${entry.fileName || 'Photo'} · ${dateLabel}</small></div><span class="fit-pill">${translate('statusSimulated')}</span></div>`;
+      return `<div class="history-item"><div><strong>${cropLabel} · ${diagnosis}</strong><small>${entry.fileName || 'Photo'} · ${dateLabel}</small></div><span class="fit-pill">${translate('aiBadge')}</span></div>`;
     }).join('');
   };
 
-  const renderResult = (key) => {
-    const result = cropDemoResults[key] || cropDemoResults.tomato;
-    document.querySelector('#result-disease').textContent = translate(result.diseaseKey);
-    document.querySelector('#result-symptoms').textContent = translate(result.symptomsKey);
-    document.querySelector('#result-care').innerHTML = result.careKeys.map((careKey) => `<li>${translate(careKey)}</li>`).join('');
+  const renderAiResult = (res) => {
+    document.querySelector('#crop-result-kicker').textContent = `${translate('aiBadge')} · ${res.severity || ''}`.trim();
+    document.querySelector('#crop-confidence-badge').textContent = res.confidence || 'AI';
+    document.querySelector('#result-disease').textContent = res.disease;
+    document.querySelector('#result-symptoms').textContent = res.symptoms;
+    document.querySelector('#result-care').innerHTML = (res.care || []).map((step) => `<li>${step}</li>`).join('');
+    document.querySelector('#crop-result-disclaimer').textContent = res.disclaimer || translate('cropCaution');
+  };
+
+  const renderUnavailable = (msg) => {
+    document.querySelector('#crop-result-kicker').textContent = translate('aiUnavailableTitle');
+    document.querySelector('#crop-confidence-badge').textContent = '!';
+    document.querySelector('#result-disease').textContent = translate('aiUnavailableTitle');
+    document.querySelector('#result-symptoms').textContent = msg || translate('aiUnavailableMsg');
+    document.querySelector('#result-care').innerHTML = '';
+    document.querySelector('#crop-result-disclaimer').textContent = translate('cropCaution');
   };
 
   const clearImage = () => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = '';
     selectedFile = null;
-    lastResultKey = '';
     input.value = '';
     if (cameraInput) cameraInput.value = '';
     preview.hidden = true;
@@ -101,7 +109,6 @@ export function initCropHealth(showToast) {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     selectedFile = file;
-    lastResultKey = '';
     preview.querySelector('img').src = objectUrl;
     const sizeKb = Math.max(1, Math.round(file.size / 1024));
     document.querySelector('#crop-file-name').textContent = `${file.name} (${sizeKb} KB)`;
@@ -140,46 +147,53 @@ export function initCropHealth(showToast) {
   }));
   drop.addEventListener('drop', (event) => setImage(event.dataTransfer?.files?.[0]));
 
-  analyse.addEventListener('click', () => {
+  analyse.addEventListener('click', async () => {
     if (!selectedFile) {
       showToast(translate('imageRequired'), 'error');
       return;
     }
+    const imageData = await fileToDataUrl(selectedFile);
+    if (!imageData) {
+      showToast(translate('imageTooLarge'), 'error');
+      return;
+    }
+
     analyse.disabled = true;
-    updateStatus('statusDemo');
+    updateStatus('aiAnalyzing');
     document.querySelector('#result-disease').textContent = translate('analysisLoading');
     document.querySelector('#crop-empty').hidden = true;
     document.querySelector('#crop-result').hidden = false;
-    window.setTimeout(async () => {
-      const key = document.querySelector('#crop-type').value;
-      lastResultKey = key;
-      renderResult(key);
-      updateStatus('statusSimulated');
-      const result = cropDemoResults[key] || cropDemoResults.tomato;
-      if (getAuthToken()) {
-        try {
-          const imageData = await fileToDataUrl(selectedFile);
-          const data = await apiRequest('/api/crop/scans', {
-            method: 'POST',
-            body: JSON.stringify({
-              cropType: key,
-              fileName: selectedFile.name,
-              diagnosis: translate(result.diseaseKey),
-              imageData,
-            }),
-          });
-          if (data.scan) {
-            serverScans = [data.scan, ...(serverScans || [])].slice(0, 15);
-          }
-        } catch { /* fallback below */ }
+
+    const cropType = document.querySelector('#crop-type').value;
+    try {
+      const data = await apiRequest('/api/crop/analyze', {
+        method: 'POST',
+        body: JSON.stringify({
+          cropType,
+          fileName: selectedFile.name,
+          imageData,
+          language: getLanguage(),
+        }),
+      });
+
+      renderAiResult(data.result);
+      updateStatus('aiBadge');
+      if (data.scan) {
+        serverScans = [data.scan, ...(serverScans || [])].slice(0, 15);
+      } else {
+        const items = loadHistory();
+        items.unshift({ crop: cropType, fileName: selectedFile.name, diagnosis: data.result.disease, date: new Date().toLocaleDateString() });
+        saveHistory(items);
       }
-      const items = loadHistory();
-      items.unshift({ crop: key, fileName: selectedFile.name, date: new Date().toLocaleDateString() });
-      saveHistory(items);
       renderHistory();
-      analyse.disabled = false;
       showToast(translate('reportReady'));
-    }, 560);
+    } catch (err) {
+      renderUnavailable(err.data?.code === 'GEMINI_NOT_CONFIGURED' ? translate('aiUnavailableMsg') : err.message);
+      updateStatus('statusWaiting');
+      showToast(err.message, 'error');
+    } finally {
+      analyse.disabled = false;
+    }
   });
 
   const syncFromServer = async () => {
@@ -203,9 +217,6 @@ export function initCropHealth(showToast) {
     refresh: () => {
       updateStatus(statusKey);
       renderHistory();
-      if (lastResultKey && !document.querySelector('#crop-result').hidden) {
-        renderResult(lastResultKey);
-      }
     },
     syncFromServer,
   };

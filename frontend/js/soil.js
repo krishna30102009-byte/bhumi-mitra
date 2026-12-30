@@ -1,5 +1,4 @@
-import { soilRecommendations } from './data.js';
-import { translate } from './language.js';
+import { getLanguage, translate } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
 
 const SOIL_KEY = 'bhumiMitra.soilReport.v1';
@@ -39,12 +38,13 @@ export function initSoil(showToast) {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(SOIL_KEY) || '{}'); } catch { saved = {}; }
 
-  let statusKey = saved.soilType ? 'statusUpdated' : 'statusSample';
+  let statusKey = saved.analysis ? 'aiBadge' : 'statusWaiting';
   let lastSoilType = saved.soilType || 'black';
   let lastPh = saved.ph || '';
   let lastN = saved.n || '';
   let lastP = saved.p || '';
   let lastK = saved.k || '';
+  let lastAnalysis = saved.analysis || null;
 
   if (saved.soilType) document.querySelector('#soil-type').value = saved.soilType;
   if (saved.ph) document.querySelector('#soil-ph').value = saved.ph;
@@ -53,19 +53,36 @@ export function initSoil(showToast) {
   if (saved.k) document.querySelector('#soil-k').value = saved.k;
 
   const preview = document.querySelector('#soil-preview');
+  const noticeEl = document.querySelector('#soil-ai-notice');
 
-  const renderSoilReport = (soilType, ph, n = lastN, p = lastP, k = lastK) => {
-    const recommendations = soilRecommendations[soilType] || soilRecommendations.unknown;
-    document.querySelector('#soil-result-type').textContent = `${translate(soilLabels[soilType])} · ${translate('typicalProfile')}`;
+  const renderSoilReport = (soilType, ph, n = lastN, p = lastP, k = lastK, analysis = lastAnalysis, errorMsg = '') => {
+    document.querySelector('#soil-result-type').textContent = translate(soilLabels[soilType] || 'blackSoil');
     const phInfo = ph ? classifyPh(ph) : null;
     document.querySelector('#soil-result-ph').innerHTML = ph && phInfo
       ? `${translate('soilPh')}: <strong>${ph}</strong> · <em class="nutri-tag nutri-${phInfo.tone}">${translate(phInfo.labelKey)}</em>`
       : translate('phPromptMissing');
+
     formatNutrient('n', n, 150, 300);
     formatNutrient('p', p, 15, 35);
     formatNutrient('k', k, 120, 280);
-    document.querySelector('#recommendation-list').innerHTML = recommendations.map((item) => `
-      <article class="recommendation"><span class="crop-bullet ${item.tone}-bullet">●</span><div><strong>${translate(item.key)}</strong><small>${translate(item.reason)}</small></div><span class="fit-pill">${translate('statusSample')}</span></article>`).join('');
+
+    if (noticeEl) {
+      if (errorMsg) {
+        noticeEl.hidden = false;
+        noticeEl.className = 'ai-insight-box ai-insight-warn';
+        noticeEl.innerHTML = `<strong>${translate('aiUnavailableTitle')}</strong><p>${errorMsg}</p>`;
+      } else if (analysis) {
+        noticeEl.hidden = false;
+        noticeEl.className = 'ai-insight-box';
+        noticeEl.innerHTML = `<strong>${analysis.summary}</strong><p>${analysis.fertilizerTip}</p><small>${analysis.disclaimer}</small>`;
+      } else {
+        noticeEl.hidden = true;
+      }
+    }
+
+    const recs = analysis?.recommendations || [];
+    document.querySelector('#recommendation-list').innerHTML = recs.map((item) => `
+      <article class="recommendation"><span class="crop-bullet ${item.tone || 'green'}-bullet">●</span><div><strong>${item.crop}</strong><small>${item.reason}</small></div><span class="fit-pill">${translate('aiBadge')}</span></article>`).join('');
     document.querySelector('#soil-status').textContent = translate(statusKey);
   };
 
@@ -111,26 +128,37 @@ export function initSoil(showToast) {
     lastN = document.querySelector('#soil-n').value.trim();
     lastP = document.querySelector('#soil-p').value.trim();
     lastK = document.querySelector('#soil-k').value.trim();
-    statusKey = 'statusUpdated';
-    if (getAuthToken()) {
-      try {
-        await apiRequest('/api/soil/reports', {
-          method: 'POST',
-          body: JSON.stringify({
-            soilType: lastSoilType,
-            ph: lastPh,
-            nitrogen: lastN,
-            phosphorus: lastP,
-            potassium: lastK,
-          }),
-        });
-      } catch { /* fallback to local cache */ }
-    }
+    statusKey = 'aiAnalyzing';
+    document.querySelector('#soil-status').textContent = translate('aiAnalyzing');
+
     try {
-      localStorage.setItem(SOIL_KEY, JSON.stringify({ soilType: lastSoilType, ph: lastPh, n: lastN, p: lastP, k: lastK }));
-    } catch { /* ignore */ }
-    renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK);
-    showToast(translate('sampleReportUpdated'));
+      const district = document.querySelector('#profile-district')?.value.trim() || 'Maharashtra';
+      const data = await apiRequest('/api/soil/analyze', {
+        method: 'POST',
+        body: JSON.stringify({
+          soilType: lastSoilType,
+          ph: lastPh,
+          nitrogen: lastN,
+          phosphorus: lastP,
+          potassium: lastK,
+          district,
+          language: getLanguage(),
+        }),
+      });
+      lastAnalysis = data.analysis;
+      statusKey = 'aiBadge';
+      try {
+        localStorage.setItem(SOIL_KEY, JSON.stringify({ soilType: lastSoilType, ph: lastPh, n: lastN, p: lastP, k: lastK, analysis: lastAnalysis }));
+      } catch { /* ignore */ }
+      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, lastAnalysis);
+      showToast(translate('sampleReportUpdated'));
+    } catch (err) {
+      lastAnalysis = null;
+      statusKey = 'statusWaiting';
+      const msg = err.data?.code === 'GEMINI_NOT_CONFIGURED' ? translate('aiUnavailableMsg') : err.message;
+      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, null, msg);
+      showToast(err.message, 'error');
+    }
   });
 
   const syncFromServer = async () => {
@@ -144,19 +172,18 @@ export function initSoil(showToast) {
       lastN = latest.nitrogen != null ? String(latest.nitrogen) : '';
       lastP = latest.phosphorus != null ? String(latest.phosphorus) : '';
       lastK = latest.potassium != null ? String(latest.potassium) : '';
-      statusKey = 'statusUpdated';
       document.querySelector('#soil-type').value = lastSoilType;
       document.querySelector('#soil-ph').value = lastPh;
       document.querySelector('#soil-n').value = lastN;
       document.querySelector('#soil-p').value = lastP;
       document.querySelector('#soil-k').value = lastK;
-      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK);
+      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, lastAnalysis);
     } catch { /* keep local */ }
   };
 
-  renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK);
+  renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, lastAnalysis);
   return {
-    refresh: () => renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK),
+    refresh: () => renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, lastAnalysis),
     syncFromServer,
   };
 }

@@ -94,6 +94,13 @@
 .auth-dev-code{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#edf5eb;border:1px solid #c5dfc0;color:#204e37;font-size:12px;font-weight:600;text-align:center}
 .auth-verify-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 #auth-verify-code{letter-spacing:4px;font-weight:700;text-align:center;font-size:16px}
+.market-ai-btn{margin-top:12px}
+.ai-insight-box{margin-top:12px;padding:12px 14px;border-radius:12px;background:#edf5eb;border:1px solid #c5dfc0;font-size:12px;line-height:1.45;color:var(--ink)}
+.ai-insight-box strong{display:block;font-size:12px;color:var(--green-dark);margin-bottom:4px}
+.ai-insight-box p{margin:0 0 6px}
+.ai-insight-box small{display:block;font-size:11px;color:var(--muted)}
+.ai-insight-warn{background:#fff6eb;border-color:#f2d2a9}
+.ai-insight-warn strong{color:#9a5412}
 
 /* Native-app feel inside Android WebView */
 html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}

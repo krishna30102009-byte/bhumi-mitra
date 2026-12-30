@@ -4,7 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Router } from 'express';
 import { db } from '../db/database.js';
-import { requireAuth } from '../middleware/auth.js';
+import { optionalAuth, requireAuth } from '../middleware/auth.js';
+import { callGeminiJson, isGeminiConfigured } from '../utils/gemini.js';
 
 const router = Router();
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
@@ -17,19 +18,23 @@ const ALLOWED_MIME = {
   'image/webp': 'webp',
 };
 
-function saveBase64CropImage(imageData) {
-  if (!imageData || typeof imageData !== 'string') return '';
+function parseCropImage(imageData) {
+  if (!imageData || typeof imageData !== 'string') return null;
   const match = imageData.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!match) {
     throw new Error('Unsupported image format. Use JPG, PNG, or WEBP.');
   }
-  const ext = ALLOWED_MIME[match[1]];
   const buffer = Buffer.from(match[2], 'base64');
   if (buffer.length > 3 * 1024 * 1024) {
     throw new Error('Uploaded image exceeds 3 MB server limit.');
   }
+  return { mimeType: match[1], base64: match[2], buffer };
+}
+
+function saveCropFile(parsed) {
+  const ext = ALLOWED_MIME[parsed.mimeType];
   const fileName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
-  fs.writeFileSync(path.join(uploadsDir, fileName), buffer);
+  fs.writeFileSync(path.join(uploadsDir, fileName), parsed.buffer);
   return `/uploads/crops/${fileName}`;
 }
 
@@ -45,69 +50,81 @@ router.get('/scans', requireAuth, (request, response) => {
   return response.json({ scans: rows });
 });
 
-async function analyzeWithGemini(cropType, imageData) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || !imageData) return null;
-  const match = imageData.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
-  if (!match) return null;
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(10000),
-    body: JSON.stringify({
-      contents: [{
-        parts: [
-          { text: `You are an agricultural assistant for Maharashtra farmers. Inspect this ${cropType} plant/leaf photo and respond briefly in plain text: probable issue (or healthy), visible signs, and 2-3 safe care tips. Remind the farmer to confirm with a local agricultural expert.` },
-          { inline_data: { mime_type: match[1], data: match[2] } },
-        ],
-      }],
-    }),
-  });
-  if (!res.ok) return null;
-  const json = await res.json();
-  return json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
-}
-
-router.post('/scans', requireAuth, async (request, response) => {
+router.post('/analyze', optionalAuth, async (request, response) => {
   const cropType = String(request.body?.cropType || '').trim();
   const fileName = String(request.body?.fileName || 'crop-photo.jpg').trim().slice(0, 120);
-  let diagnosis = String(request.body?.diagnosis || 'Simulated demo check').trim().slice(0, 320);
+  const language = String(request.body?.language || 'en').trim();
 
   if (!cropType) {
     return response.status(400).json({ error: 'Crop type is required.' });
   }
+  if (!isGeminiConfigured()) {
+    return response.status(503).json({
+      error: 'Gemini AI is not configured on the server (missing GEMINI_API_KEY). No fake diagnosis will be shown.',
+      code: 'GEMINI_NOT_CONFIGURED',
+    });
+  }
 
-  let imagePath = '';
+  let parsedImage;
   try {
-    if (request.body?.imageData) {
-      imagePath = saveBase64CropImage(request.body.imageData);
-    }
+    parsedImage = parseCropImage(request.body?.imageData);
   } catch (err) {
     return response.status(400).json({ error: err.message });
   }
+  if (!parsedImage) {
+    return response.status(400).json({ error: 'A valid crop photo is required for AI analysis.' });
+  }
 
-  let analysisSource = 'simulated';
   try {
-    const aiText = await analyzeWithGemini(cropType, request.body?.imageData);
-    if (aiText) {
-      diagnosis = aiText.slice(0, 320);
-      analysisSource = 'gemini-ai';
+    const ai = await callGeminiJson({
+      language,
+      imageMimeType: parsedImage.mimeType,
+      imageBase64: parsedImage.base64,
+      prompt: `You are an experienced Maharashtra plant pathologist. Carefully inspect this photo of a ${cropType} plant/leaf.
+If the photo is NOT a plant or leaf, or is too blurry to tell, say so honestly in "disease" and set "confidence" to "Low".
+Otherwise, identify the most likely condition (or "Healthy" if no disease is visible).
+Return JSON with exactly these keys:
+{
+  "disease": "short condition name",
+  "confidence": "High | Medium | Low",
+  "severity": "None | Mild | Moderate | Severe",
+  "symptoms": "1-2 clear sentences describing only what is visible in the photo",
+  "care": ["actionable safe step 1", "actionable safe step 2", "actionable safe step 3"],
+  "disclaimer": "1 short sentence reminding the farmer to confirm with a local agricultural officer before spraying"
+}`,
+    });
+
+    const imagePath = saveCropFile(parsedImage);
+    let scan = null;
+    if (request.farmer) {
+      const insert = db.prepare(`
+        INSERT INTO crop_scans (farmer_id, crop_type, file_name, image_path, diagnosis)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(request.farmer.id, cropType, fileName, imagePath, String(ai.disease || 'AI Check').slice(0, 160));
+      scan = db.prepare(`
+        SELECT id, crop_type AS cropType, file_name AS fileName, image_path AS imagePath, diagnosis, created_at AS createdAt
+        FROM crop_scans WHERE id = ?
+      `).get(insert.lastInsertRowid);
     }
-  } catch { /* keep simulated diagnosis */ }
 
-  const insert = db.prepare(`
-    INSERT INTO crop_scans (farmer_id, crop_type, file_name, image_path, diagnosis)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(request.farmer.id, cropType, fileName, imagePath, diagnosis);
-
-  const scan = db.prepare(`
-    SELECT id, crop_type AS cropType, file_name AS fileName, image_path AS imagePath, diagnosis, created_at AS createdAt
-    FROM crop_scans
-    WHERE id = ?
-  `).get(insert.lastInsertRowid);
-
-  return response.status(201).json({ scan, analysisSource });
+    return response.status(201).json({
+      analysisSource: 'gemini-ai',
+      result: {
+        disease: String(ai.disease || 'Unknown'),
+        confidence: String(ai.confidence || 'Medium'),
+        severity: String(ai.severity || 'Moderate'),
+        symptoms: String(ai.symptoms || ''),
+        care: Array.isArray(ai.care) ? ai.care.map(String).slice(0, 4) : [],
+        disclaimer: String(ai.disclaimer || ''),
+      },
+      scan,
+    });
+  } catch (err) {
+    return response.status(502).json({
+      error: err.message || 'Gemini AI analysis failed. Please try again.',
+      code: err.code || 'GEMINI_ERROR',
+    });
+  }
 });
 
 export default router;

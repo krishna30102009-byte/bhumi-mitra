@@ -1,5 +1,5 @@
 import { demoMarkets, demoBuyers } from './data.js';
-import { translate, translateIn } from './language.js';
+import { getLanguage, translate, translateIn } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
 
 const icons = { onion: 'onion', grapes: 'grape', tomato: 'tomato', wheat: 'wheat', cotton: 'cotton', soybean: 'soy' };
@@ -192,7 +192,40 @@ export function initMarket(showToast) {
     const tr = event.target.closest('tr[data-crop-key]');
     if (!tr) return;
     activeCropKey = tr.dataset.cropKey;
+    const aiBox = document.querySelector('#market-ai-box');
+    if (aiBox) aiBox.hidden = true;
     renderMarkets();
+  });
+  document.querySelector('#market-ai-btn')?.addEventListener('click', async () => {
+    const row = demoMarkets.find((item) => item.key === activeCropKey) || demoMarkets[0];
+    const aiBox = document.querySelector('#market-ai-box');
+    const btn = document.querySelector('#market-ai-btn');
+    if (!row || !aiBox || !btn) return;
+    btn.disabled = true;
+    try {
+      const data = await apiRequest('/api/market/analyze', {
+        method: 'POST',
+        body: JSON.stringify({
+          crop: translate(row.key),
+          market: row.market,
+          min: row.min,
+          max: row.max,
+          modal: row.modal,
+          series: row.series,
+          language: getLanguage(),
+        }),
+      });
+      aiBox.className = 'ai-insight-box';
+      aiBox.innerHTML = `<strong>${translate('aiBadge')} · ${data.direction.toUpperCase()} (${data.percentChange >= 0 ? '+' : ''}${data.percentChange}%)</strong><p>${data.analysis} ${data.sellingTip}</p><small>${data.disclaimer}</small>`;
+      aiBox.hidden = false;
+    } catch (err) {
+      aiBox.className = 'ai-insight-box ai-insight-warn';
+      const msg = err.data?.code === 'GEMINI_NOT_CONFIGURED' ? translate('aiUnavailableMsg') : err.message;
+      aiBox.innerHTML = `<strong>${translate('aiUnavailableTitle')}</strong><p>${msg}</p>`;
+      aiBox.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
   });
   renderMarkets();
   renderBuyers();

@@ -84,6 +84,15 @@ Object.assign(en, {
   backToLoginBtn: 'Back to login',
   codeResentToast: 'A new verification code was sent.',
   devCodeHint: 'Local dev mode — your verification code:',
+  aiBadge: 'GEMINI AI',
+  aiAnalyzing: 'ANALYZING…',
+  aiUnavailableTitle: 'Gemini AI is not configured',
+  aiUnavailableMsg: 'Add GEMINI_API_KEY to your server .env file to enable real AI analysis. No fake results are shown.',
+  analyzeMarketAi: 'Analyze price trend with Gemini AI',
+  runDemoAnalysis: 'Analyze with Gemini AI',
+  getSampleSuggestions: 'Analyze soil with Gemini AI',
+  sampleResult: 'Analysis result',
+  cropCaution: 'AI guidance only. Always verify with a local agricultural expert before treatment.',
 });
 Object.assign(hi, {
   cropsCount: 'फसलें', sendEnquiry: 'पूछताछ करें', typicalProfile: 'सामान्य प्रोफ़ाइल',
@@ -159,6 +168,15 @@ Object.assign(hi, {
   backToLoginBtn: 'लॉग इन पर वापस जाएँ',
   codeResentToast: 'नया सत्यापन कोड भेजा गया।',
   devCodeHint: 'लोकल डेव मोड — आपका सत्यापन कोड:',
+  aiBadge: 'GEMINI AI',
+  aiAnalyzing: 'विश्लेषण जारी…',
+  aiUnavailableTitle: 'Gemini AI कॉन्फ़िगर नहीं है',
+  aiUnavailableMsg: 'असली AI विश्लेषण के लिए सर्वर की .env फ़ाइल में GEMINI_API_KEY जोड़ें। कोई नकली परिणाम नहीं दिखाया जाता।',
+  analyzeMarketAi: 'Gemini AI से भाव रुझान समझें',
+  runDemoAnalysis: 'Gemini AI से जाँच करें',
+  getSampleSuggestions: 'Gemini AI से मिट्टी विश्लेषण करें',
+  sampleResult: 'विश्लेषण परिणाम',
+  cropCaution: 'यह केवल AI मार्गदर्शन है। उपचार से पहले स्थानीय कृषि विशेषज्ञ से पुष्टि अवश्य करें।',
 });
 Object.assign(mr, {
   cropsCount: 'पिके', sendEnquiry: 'चौकशी करा', typicalProfile: 'सामान्य नमुना',
@@ -234,6 +252,15 @@ Object.assign(mr, {
   backToLoginBtn: 'लॉग इनवर परत जा',
   codeResentToast: 'नवीन पडताळणी कोड पाठवला आहे.',
   devCodeHint: 'लोकल डेव्ह मोड — तुमचा पडताळणी कोड:',
+  aiBadge: 'GEMINI AI',
+  aiAnalyzing: 'विश्लेषण सुरू…',
+  aiUnavailableTitle: 'Gemini AI सेट केलेले नाही',
+  aiUnavailableMsg: 'खऱ्या AI विश्लेषणासाठी सर्व्हरच्या .env फाइलमध्ये GEMINI_API_KEY जोडा. कोणतेही बनावट निकाल दाखवले जात नाहीत.',
+  analyzeMarketAi: 'Gemini AI ने बाजारभाव कल तपासा',
+  runDemoAnalysis: 'Gemini AI ने तपासणी करा',
+  getSampleSuggestions: 'Gemini AI ने माती विश्लेषण करा',
+  sampleResult: 'विश्लेषण निकाल',
+  cropCaution: 'हे केवळ AI मार्गदर्शन आहे. उपचारापूर्वी स्थानिक कृषी तज्ज्ञांचा सल्ला नक्की घ्या.',
 });
 
 const dictionaries = { en, hi, mr };

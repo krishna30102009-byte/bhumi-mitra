@@ -30,6 +30,16 @@ export function requireAuth(request, response, next) {
   return next();
 }
 
+export function optionalAuth(request, _response, next) {
+  const token = extractBearerToken(request);
+  const farmer = findFarmerByToken(token);
+  if (farmer) {
+    request.farmer = farmer;
+    request.authToken = token;
+  }
+  return next();
+}
+
 export function createRateLimiter({ windowMs = 60_000, max = 30 } = {}) {
   const hits = new Map();
   return (request, response, next) => {
