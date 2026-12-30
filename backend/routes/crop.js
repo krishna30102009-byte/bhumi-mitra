@@ -45,10 +45,34 @@ router.get('/scans', requireAuth, (request, response) => {
   return response.json({ scans: rows });
 });
 
-router.post('/scans', requireAuth, (request, response) => {
+async function analyzeWithGemini(cropType, imageData) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || !imageData) return null;
+  const match = imageData.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) return null;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(10000),
+    body: JSON.stringify({
+      contents: [{
+        parts: [
+          { text: `You are an agricultural assistant for Maharashtra farmers. Inspect this ${cropType} plant/leaf photo and respond briefly in plain text: probable issue (or healthy), visible signs, and 2-3 safe care tips. Remind the farmer to confirm with a local agricultural expert.` },
+          { inline_data: { mime_type: match[1], data: match[2] } },
+        ],
+      }],
+    }),
+  });
+  if (!res.ok) return null;
+  const json = await res.json();
+  return json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+}
+
+router.post('/scans', requireAuth, async (request, response) => {
   const cropType = String(request.body?.cropType || '').trim();
   const fileName = String(request.body?.fileName || 'crop-photo.jpg').trim().slice(0, 120);
-  const diagnosis = String(request.body?.diagnosis || 'Simulated demo check').trim().slice(0, 160);
+  let diagnosis = String(request.body?.diagnosis || 'Simulated demo check').trim().slice(0, 320);
 
   if (!cropType) {
     return response.status(400).json({ error: 'Crop type is required.' });
@@ -63,6 +87,15 @@ router.post('/scans', requireAuth, (request, response) => {
     return response.status(400).json({ error: err.message });
   }
 
+  let analysisSource = 'simulated';
+  try {
+    const aiText = await analyzeWithGemini(cropType, request.body?.imageData);
+    if (aiText) {
+      diagnosis = aiText.slice(0, 320);
+      analysisSource = 'gemini-ai';
+    }
+  } catch { /* keep simulated diagnosis */ }
+
   const insert = db.prepare(`
     INSERT INTO crop_scans (farmer_id, crop_type, file_name, image_path, diagnosis)
     VALUES (?, ?, ?, ?, ?)
@@ -74,7 +107,7 @@ router.post('/scans', requireAuth, (request, response) => {
     WHERE id = ?
   `).get(insert.lastInsertRowid);
 
-  return response.status(201).json({ scan });
+  return response.status(201).json({ scan, analysisSource });
 });
 
 export default router;

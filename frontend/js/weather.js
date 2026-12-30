@@ -2,6 +2,7 @@ import { districtWeather } from './data.js';
 import { translate } from './language.js';
 
 const dayKeys = ['dayToday', 'dayTue', 'dayWed', 'dayThu', 'dayFri', 'daySat', 'daySun'];
+const liveWeatherByDistrict = { ...districtWeather };
 
 function findNearestDistrict(lat, lon) {
   let best = 'Nashik, Maharashtra';
@@ -21,7 +22,7 @@ function findNearestDistrict(lat, lon) {
 function getActiveDistrict() {
   const selector = document.querySelector('#weather-location');
   const key = selector?.value || 'Nashik, Maharashtra';
-  return { key, data: districtWeather[key] || districtWeather['Nashik, Maharashtra'] };
+  return { key, data: liveWeatherByDistrict[key] || districtWeather['Nashik, Maharashtra'] };
 }
 
 export function renderForecast() {
@@ -29,7 +30,7 @@ export function renderForecast() {
   const compact = document.querySelector('#dashboard-forecast');
   const full = document.querySelector('#weather-forecast');
   const items = data.forecast.map((item, index) => {
-    const day = translate(dayKeys[index]);
+    const day = item.day && index > 0 ? item.day : translate(dayKeys[index]);
     const iconClass = item.kind === 'rain' ? 'rain' : item.kind === 'cloud' ? 'cloud' : '';
     return `<div class="forecast-day ${index === 0 ? 'today' : ''}"><span class="day-label">${day}</span><span class="day-icon ${iconClass}">${item.icon}</span><span class="day-high">${item.high}°</span><span class="day-low">${item.low}°</span></div>`;
   }).join('');
@@ -40,8 +41,7 @@ export function renderForecast() {
 export function initWeather(showToast) {
   const selector = document.querySelector('#weather-location');
 
-  const updateLocation = () => {
-    const { data } = getActiveDistrict();
+  const applyWeatherUI = (data, source = 'demo') => {
     const shown = translate(data.locationKey);
     const shortCity = shown.split(',')[0];
 
@@ -50,12 +50,10 @@ export function initWeather(showToast) {
       if (el) el.textContent = text;
     };
 
-    // Location labels
     setText('#location-label', shown);
     setText('#weather-city-line', shown);
     setText('#forecast-city-label', shortCity);
 
-    // Dashboard hero & KPIs
     const heroIcon = document.querySelector('.weather-now-icon');
     const heroTemp = document.querySelector('.weather-temp');
     const heroPlace = document.querySelector('.weather-place');
@@ -73,7 +71,6 @@ export function initWeather(showToast) {
     setText('#dash-rain-val', `${data.rainChance}`);
     setText('#dash-wind-val', `${data.windSpeed}`);
 
-    // Weather view current card
     const largeIcon = document.querySelector('.large-weather-icon');
     const curTemp = document.querySelector('.current-temp');
     const curDesc = document.querySelector('.current-desc strong');
@@ -87,15 +84,38 @@ export function initWeather(showToast) {
     setText('#w-best-window', data.bestWindow);
     setText('#w-rain-risk', translate(data.rainRiskKey));
 
-    // Weather alert + Dashboard alert strip
     setText('#w-alert-title', translate(data.alertTitleKey));
     setText('#w-alert-sub', translate(data.alertSubKey));
     setText('#dash-alert-sub', translate(data.alertSubKey));
 
+    const tagText = source === 'open-meteo-live' ? 'LIVE WEATHER' : translate('demoData');
+    document.querySelectorAll('#view-dashboard .hero-kicker .demo-tag, #view-weather .current-weather-card .demo-tag').forEach((tag) => {
+      tag.textContent = tagText;
+    });
+
     renderForecast();
   };
 
-  selector.addEventListener('change', updateLocation);
+  const updateLocation = async (coords = null) => {
+    const { key, data } = getActiveDistrict();
+    applyWeatherUI(data, 'demo');
+    try {
+      const params = new URLSearchParams({ district: key });
+      if (coords) {
+        params.set('lat', String(coords.latitude));
+        params.set('lon', String(coords.longitude));
+      }
+      const res = await fetch(`/api/weather?${params.toString()}`);
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (payload?.weather) {
+        liveWeatherByDistrict[key] = payload.weather;
+        applyWeatherUI(payload.weather, payload.source);
+      }
+    } catch { /* keep fallback */ }
+  };
+
+  selector.addEventListener('change', () => updateLocation());
   document.querySelector('#geo-button').addEventListener('click', () => {
     const button = document.querySelector('#geo-button');
     if (!navigator.geolocation) {
@@ -108,7 +128,7 @@ export function initWeather(showToast) {
         button.disabled = false;
         const nearest = findNearestDistrict(position.coords.latitude, position.coords.longitude);
         selector.value = nearest;
-        updateLocation();
+        updateLocation(position.coords);
         showToast(`${translate('locationDetected')} (${translate(districtWeather[nearest].locationKey)})`);
       },
       () => {

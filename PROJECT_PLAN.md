@@ -151,16 +151,16 @@ smart-krishi/
 
 ---
 
-### Phase 3: Real-Time Services, AI & Production Launch *(Future)*
+### Phase 3: Real-Time Services, AI & Production Launch *(In Progress — Live Weather & Offline Ready)*
 **Goal:** Connect live Maharashtra farming data and validated agricultural intelligence.
 
-- [ ] **Live Weather Integration:** Connect OpenWeather / IMD / Tomorrow.io API using farmer GPS coordinates or selected taluka/district, with severe-weather push alerts.
-- [ ] **AI Crop Health Detection:** Integrate a validated vision/ML model (or agronomy API) for real leaf-disease detection with confidence scores and expert escalation disclaimers.
-- [ ] **Live Mandi Prices:** Connect Agmarknet / data.gov.in / e-NAM APIs for daily Maharashtra APMC prices, historical trends, and price-alert notifications.
+- [x] **Live Weather Integration:** Connected free **Open-Meteo** live forecast API (`backend/routes/weather.js` + `frontend/js/weather.js`) using district/GPS coordinates with 10-min caching and offline fallback.
+- [x] **AI Crop Health Adapter:** Added optional Gemini Vision API integration (`GEMINI_API_KEY` in `backend/routes/crop.js`) with clean fallback to simulated demo analysis.
+- [x] **Live Mandi Prices Adapter:** Added optional Agmarknet / `data.gov.in` live Maharashtra APMC price integration (`DATA_GOV_API_KEY` in `backend/routes/market.js`) with 15-min cache and reference fallback.
 - [ ] **Verified Direct Buyers:** Onboarding workflow for FPOs, co-ops, and verified traders with real enquiry notifications (SMS / WhatsApp / in-app).
 - [ ] **Agronomist-Reviewed Soil Engine:** Validate pH/N/P/K crop and fertilizer recommendations with regional Maharashtra agricultural experts.
 - [ ] **Production Polish & Play Store Release:**
-  - Offline-first caching (Service Worker / local cache for low-connectivity rural areas).
+  - [x] Offline-first caching (`frontend/sw.js` Service Worker for low-connectivity rural areas).
   - Push notifications via Capacitor / Firebase Cloud Messaging (FCM).
   - Analytics, crash reporting, signed release APK/AAB, and Google Play Store submission.
 

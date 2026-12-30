@@ -496,4 +496,8 @@ initHeader(showToast);
 initSearch(navigation, market);
 initLanguage(navigation, weather, market, cropHealth, soil);
 
+if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* optional offline cache */ });
+}
+
 export { showToast };

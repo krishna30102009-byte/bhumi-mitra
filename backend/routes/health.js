@@ -7,15 +7,18 @@ router.get('/health', (_request, response) => {
   response.json({
     status: 'ok',
     app: 'Bhumi Mitra',
-    stage: 'phase-2b-full-api',
+    stage: 'phase-3-live-ready',
     integrations: {
       database: 'sqlite',
       auth: true,
       profile: true,
       soil: true,
       cropScans: true,
+      cropAiConfigured: Boolean(process.env.GEMINI_API_KEY),
       market: true,
-      weather: true,
+      marketLiveConfigured: Boolean(process.env.DATA_GOV_API_KEY),
+      weather: 'open-meteo-live',
+      offlineServiceWorker: true,
     },
   });
 });
