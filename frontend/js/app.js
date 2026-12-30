@@ -188,7 +188,7 @@ function updateDashboardDate(language = getLanguage()) {
   }
 }
 
-function initLanguage(navigation, weather, market) {
+function initLanguage(navigation, weather, market, cropHealth, soil) {
   const picker = document.querySelector('#language-picker');
   let saved = 'en';
   try { saved = localStorage.getItem('bhumiMitra.language') || 'en'; } catch { /* local storage may be disabled */ }
@@ -199,6 +199,8 @@ function initLanguage(navigation, weather, market) {
   weather.updateLocation();
   renderForecast();
   market.refresh();
+  cropHealth.refresh();
+  soil.refresh();
   document.querySelector('#profile-language').textContent = languageLabel();
   picker.addEventListener('change', () => {
     const language = setLanguage(picker.value);
@@ -208,6 +210,8 @@ function initLanguage(navigation, weather, market) {
     weather.updateLocation();
     renderForecast();
     market.refresh();
+    cropHealth.refresh();
+    soil.refresh();
     document.querySelector('#profile-language').textContent = languageLabel(language);
   });
 }
@@ -215,12 +219,12 @@ function initLanguage(navigation, weather, market) {
 const navigation = initNavigation();
 const weather = initWeather(showToast);
 const market = initMarket(showToast);
-initCropHealth(showToast);
-initSoil(showToast);
+const cropHealth = initCropHealth(showToast);
+const soil = initSoil(showToast);
 initAuthModal();
 initProfile();
 initHeader(showToast);
 initSearch(navigation, market);
-initLanguage(navigation, weather, market);
+initLanguage(navigation, weather, market, cropHealth, soil);
 
 export { showToast };

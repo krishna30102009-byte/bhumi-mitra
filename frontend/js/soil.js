@@ -10,7 +10,25 @@ const nutrientLabel = (id) => {
 export function initSoil(showToast) {
   const fileInput = document.querySelector('#soil-file');
   let objectUrl = '';
+  let statusKey = 'statusSample';
+  let lastSoilType = 'black';
+  let lastPh = '';
   const preview = document.querySelector('#soil-preview');
+
+  const renderSoilReport = (soilType, ph) => {
+    const recommendations = soilRecommendations[soilType] || soilRecommendations.unknown;
+    document.querySelector('#soil-result-type').textContent = `${translate(soilLabels[soilType])} · ${translate('typicalProfile')}`;
+    document.querySelector('#soil-result-ph').textContent = ph
+      ? `${translate('soilPh')}: ${ph} · ${translate('demoData').toLowerCase()}`
+      : translate('phPromptMissing');
+    document.querySelector('#show-n').textContent = nutrientLabel('n');
+    document.querySelector('#show-p').textContent = nutrientLabel('p');
+    document.querySelector('#show-k').textContent = nutrientLabel('k');
+    document.querySelector('#recommendation-list').innerHTML = recommendations.map((item) => `
+      <article class="recommendation"><span class="crop-bullet ${item.tone}-bullet">●</span><div><strong>${translate(item.key)}</strong><small>${translate(item.reason)}</small></div><span class="fit-pill">${translate('statusSample')}</span></article>`).join('');
+    document.querySelector('#soil-status').textContent = translate(statusKey);
+  };
+
   const clearPhoto = () => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = '';
@@ -48,18 +66,14 @@ export function initSoil(showToast) {
       document.querySelector('#soil-ph').focus();
       return;
     }
-    const soilType = document.querySelector('#soil-type').value;
-    const recommendations = soilRecommendations[soilType] || soilRecommendations.unknown;
-    document.querySelector('#soil-result-type').textContent = `${translate(soilLabels[soilType])} · ${translate('typicalProfile')}`;
-    document.querySelector('#soil-result-ph').textContent = ph
-      ? `${translate('soilPh')}: ${ph} · ${translate('demoData').toLowerCase()}`
-      : 'Enter pH to include it in this sample report.';
-    document.querySelector('#show-n').textContent = nutrientLabel('n');
-    document.querySelector('#show-p').textContent = nutrientLabel('p');
-    document.querySelector('#show-k').textContent = nutrientLabel('k');
-    document.querySelector('#recommendation-list').innerHTML = recommendations.map((item) => `
-      <article class="recommendation"><span class="crop-bullet ${item.tone}-bullet">●</span><div><strong>${translate(item.key)}</strong><small>${translate(item.reason)}</small></div><span class="fit-pill">SAMPLE</span></article>`).join('');
-    document.querySelector('#soil-status').textContent = 'UPDATED';
+    lastSoilType = document.querySelector('#soil-type').value;
+    lastPh = ph;
+    statusKey = 'statusUpdated';
+    renderSoilReport(lastSoilType, lastPh);
     showToast(translate('sampleReportUpdated'));
   });
+
+  return {
+    refresh: () => renderSoilReport(lastSoilType, lastPh),
+  };
 }

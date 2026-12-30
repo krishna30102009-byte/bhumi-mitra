@@ -85,13 +85,13 @@ smart-krishi/
 - [ ] Support **Keyboard / Screen Reader accessibility** (focus traps in modals, proper `aria-expanded` / `aria-label`, Escape to close).
 
 #### 1B. Full Localization (Marathi, Hindi, English)
-- [ ] Move all remaining hardcoded English strings into `language.js`:
+- [x] Move all remaining hardcoded English strings into `language.js`:
   - Status badges (`WAITING`, `READY`, `SIMULATED`, `UPDATED`, `SAMPLE`, `DEMO LISTING`).
   - `cropDemoResults` (disease names, symptoms, care steps) in EN, MR, HI.
   - `demoBuyers` descriptions & location strings.
   - Soil pH missing prompt & nutrient labels.
-- [ ] Upgrade **Market Search** to match crop names across English, Marathi, and Hindi.
-- [ ] Ensure language switching updates every visible element immediately (including dynamic cards, charts, open modals, and toast messages).
+- [x] Upgrade **Market Search** to match crop names across English, Marathi, and Hindi.
+- [x] Ensure language switching updates every visible element immediately (including dynamic cards, charts, open modals, and toast messages).
 
 #### 1C. Feature-by-Feature Frontend Completion
 1. **Dashboard (`#dashboard`)**

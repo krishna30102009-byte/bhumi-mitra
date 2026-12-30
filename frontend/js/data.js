@@ -19,17 +19,17 @@ export const demoMarkets = [
 ];
 
 export const demoBuyers = [
-  { name: 'GreenBasket Produce', initials: 'G', tone: 'green', location: 'Nashik · 18 km away', crops: ['Onion', 'Tomato'], detail: 'Seeking clean, graded produce from local growers. Indicative minimum lot: 20 quintals.' },
-  { name: 'Deccan Fresh Co-op', initials: 'D', tone: 'orange', location: 'Pune · 92 km away', crops: ['Grapes', 'Tomato'], detail: 'Interested in seasonal fruit and vegetables with consistent quality. Sample listing.' },
-  { name: 'Sahyadri Grain Traders', initials: 'S', tone: 'blue', location: 'Lasalgaon · 32 km away', crops: ['Onion', 'Soybean'], detail: 'Bulk buyer directory entry for locally sourced crops. Sample listing.' },
+  { name: 'GreenBasket Produce', initials: 'G', tone: 'green', locationKey: 'buyer1Location', cropKeys: ['onion', 'tomato'], detailKey: 'buyer1Detail' },
+  { name: 'Deccan Fresh Co-op', initials: 'D', tone: 'orange', locationKey: 'buyer2Location', cropKeys: ['grapes', 'tomato'], detailKey: 'buyer2Detail' },
+  { name: 'Sahyadri Grain Traders', initials: 'S', tone: 'blue', locationKey: 'buyer3Location', cropKeys: ['onion', 'soybean'], detailKey: 'buyer3Detail' },
 ];
 
 export const cropDemoResults = {
-  tomato: { disease: 'Leaf spot (example)', symptoms: 'Small dark spots with pale edges can appear on older leaves in this fictional example.', care: ['Remove badly affected leaves and avoid handling wet foliage.', 'Keep plants spaced for airflow and water near the soil.', 'Ask a local agricultural expert before choosing any treatment.'] },
-  grape: { disease: 'Powdery mildew (example)', symptoms: 'A faint pale coating on leaf surfaces is shown here as a sample symptom description.', care: ['Inspect both sides of leaves and improve airflow through the canopy.', 'Follow local extension guidance and product label directions.', 'Ask a local expert to confirm any suspected issue.'] },
-  onion: { disease: 'Purple blotch (example)', symptoms: 'Elongated marks on older leaves are described in this sample result.', care: ['Avoid overhead watering where practical and remove severely affected debris.', 'Check nearby plants and monitor after humid weather.', 'Confirm the cause with a local crop adviser before treatment.'] },
-  cotton: { disease: 'Leaf curl symptoms (example)', symptoms: 'Leaf curling is described as an example observation and can have many causes.', care: ['Check for insects on leaf undersides and note how widely symptoms are spread.', 'Use integrated pest management guidance from your local extension service.', 'Do not treat based only on this simulated result.'] },
-  soybean: { disease: 'Leaf spot (example)', symptoms: 'Small brown lesions are included as a sample finding, not an image-based detection.', care: ['Monitor the crop and remove plant debris after harvest.', 'Avoid prolonged leaf wetness when planning irrigation.', 'Seek a confirmed diagnosis before any crop protection action.'] },
+  tomato: { diseaseKey: 'cropTomatoDisease', symptomsKey: 'cropTomatoSymptoms', careKeys: ['cropTomatoCare1', 'cropTomatoCare2', 'cropTomatoCare3'] },
+  grape: { diseaseKey: 'cropGrapeDisease', symptomsKey: 'cropGrapeSymptoms', careKeys: ['cropGrapeCare1', 'cropGrapeCare2', 'cropGrapeCare3'] },
+  onion: { diseaseKey: 'cropOnionDisease', symptomsKey: 'cropOnionSymptoms', careKeys: ['cropOnionCare1', 'cropOnionCare2', 'cropOnionCare3'] },
+  cotton: { diseaseKey: 'cropCottonDisease', symptomsKey: 'cropCottonSymptoms', careKeys: ['cropCottonCare1', 'cropCottonCare2', 'cropCottonCare3'] },
+  soybean: { diseaseKey: 'cropSoybeanDisease', symptomsKey: 'cropSoybeanSymptoms', careKeys: ['cropSoybeanCare1', 'cropSoybeanCare2', 'cropSoybeanCare3'] },
 };
 
 export const soilRecommendations = {

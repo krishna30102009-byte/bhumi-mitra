@@ -10,9 +10,117 @@ const mr = {
   workspace:'कार्यस्थान', overview:'आढावा', weather:'हवामान', cropHealth:'पीक आरोग्य', marketPrices:'बाजारभाव', soilAnalysis:'माती विश्लेषण', yourAccount:'तुमचे खाते', farmerProfile:'शेतकरी प्रोफाइल', signIn:'लॉग इन / साइन अप', needAHand:'मदत हवी आहे?', supportText:'तुमची स्थानिक भूमी मित्र टीम मदतीसाठी आहे.', getSupport:'मदत घ्या', demoMode:'डेमो मोड · नमुना माहिती', yourFarm:'तुमचे शेत', searchPlaceholder:'पीक किंवा साधन शोधा...', smallholderFarmer:'अल्पभूधारक शेतकरी', notifications:'सूचना', markRead:'सर्व वाचले म्हणून दाखवा', rainNotice:'उद्या पावसाची शक्यता', rainNoticeDetail:'काढलेला कांदा झाकून ठेवा.', marketNotice:'कांद्याचे भाव वाढले', marketNoticeDetail:'नाशिकचा मोडल भाव 4.2% वाढला.', sampleNotifications:'नमुना सूचना · डेमो माहिती', mondayMorning:'सोमवार, १२ ऑगस्ट २०२४', goodMorning:'शुभ सकाळ,', welcomeSub:'आज तुमच्या शेताच्या परिसरात काय घडत आहे ते पाहा.', farmLocation:'शेताचे ठिकाण', fieldConditions:'आजची शेतस्थिती', demoData:'डेमो माहिती', sunnyDay:'शेतासाठी\nछान दिवस.', weatherAdvice:'वारा मंद आणि पावसाची शक्यता कमी. सकाळी फवारणीसाठी चांगली वेळ.', viewForecast:'७ दिवसांचा अंदाज पाहा', partlyCloudy:'अंशतः ढगाळ', today:'आज', atAGlance:'थोडक्यात', demoSnapshot:'आजचा झटपट आढावा · नमुना माहिती', fullWeather:'संपूर्ण हवामान अहवाल', temperature:'तापमान', humidity:'आर्द्रता', rainfallChance:'पावसाची शक्यता', windSpeed:'वाऱ्याचा वेग', vsYesterday:'कालच्या तुलनेत', comfortable:'सोयीस्कर पातळी', lowChance:'आज कमी शक्यता', gentleBreeze:'मंद वारा · वायव्य', weekAhead:'पुढील आठवडा', forecastDemo:'७ दिवसांचा अंदाज · डेमो', forecastSample:'नाशिकसाठी नमुना माहिती', details:'तपशील →', marketWatch:'बाजारभाव', nearbyMandis:'जवळच्या बाजारपेठा · ₹ प्रति क्विंटल', onion:'कांदा', grapes:'द्राक्षे', tomato:'टोमॅटो', thisWeek:'या आठवड्यात', explorePrices:'सर्व बाजारभाव पाहा', farmTools:'शेतीची साधने', toolsSub:'पुढील निर्णयासाठी उपयुक्त साधने.', checkCropHealth:'पीक आरोग्य तपासा', cropHealthSub:'डेमो तपासणीसाठी पानाचा फोटो निवडा', understandSoil:'माती समजून घ्या', soilSub:'पीक सूचनांसाठी माती अहवाल भरा', findABuyer:'खरेदीदार शोधा', buyerSub:'नमुना खरेदीदार आवश्यकता पाहा', farmAlert:'तुमच्या शेतासाठी सूचना', farmAlertSub:'उद्या दुपारी पाऊस शक्य. काढलेला माल झाकून ठेवा.', seeWeatherAlerts:'हवामान सूचना पाहा', weatherAnalysis:'हवामान विश्लेषण', weatherPageSub:'स्थानिक अंदाजानुसार शेतकामाचे नियोजन करा.', useDeviceLocation:'डिव्हाइसचे ठिकाण वापरा', selectLocation:'ठिकाण निवडा', currentConditions:'सध्याची स्थिती', demoWeatherLabel:'नमुना हवामान · प्रोटोटाइप माहिती', rainfall:'पाऊस', wind:'वारा', uvIndex:'यूव्ही निर्देशांक', sampleGuidance:'नमुना मार्गदर्शन', goodSprayingWindow:'फवारणीसाठी चांगली वेळ', sprayingAdvice:'आज सकाळी वारा मंद आणि पावसाची शक्यता कमी. निवडलेल्या उत्पादनाच्या लेबलवरील सूचना पाळा.', bestWindow:'चांगली वेळ', rainRisk:'पावसाचा धोका', low:'कमी', sevenDayForecast:'७ दिवसांचा अंदाज', forecastPlanning:'नियोजनासाठी नमुना अंदाज', weatherAlerts:'हवामान सूचना', weatherAlertsSub:'नमुना अंदाजावर आधारित उपयोगी आठवण', tomorrowRain:'उद्या दुपारी पाऊस शक्य', tomorrowRainSub:'हलका पाऊस पडण्याची नमुना शक्यता ४५% आहे. काढलेले पीक झाका आणि शेतातील निचरा तपासा.', planAhead:'आधी नियोजन करा', weatherDisclaimer:'हवामान आणि सूचना डेमो माहिती आहे. बटण निवडल्यानंतर डिव्हाइसचे ठिकाण शोधता येते; हवामान सेवा जोडलेली नाही.', cropCare:'पीक काळजी', cropHealthAnalysis:'पीक आरोग्य विश्लेषण', cropPageSub:'नमुना निकाल पाहण्यासाठी पिकाचा फोटो निवडा.', uploadCropPhoto:'पिकाचा फोटो अपलोड करा', cropUploadHelp:'पानाचा किंवा बाधित भागाचा स्पष्ट फोटो निवडा.', cropType:'पिकाचा प्रकार', dropCropImage:'पिकाचा फोटो येथे टाका', orBrowse:'किंवा डिव्हाइसवरून निवडा', chooseImage:'फोटो निवडा', imageFormats:'JPG, PNG किंवा WEBP · कमाल 10 MB', previewReady:'डेमो विश्लेषणासाठी फोटो तयार', runDemoAnalysis:'डेमो विश्लेषण चालवा', cropDemoHint:'हे काल्पनिक उदाहरण आहे; पिकाचे निदान नाही.', sampleResult:'नमुना निकाल', resultWillShow:'डेमो निकाल येथे दिसेल.', readyWhenYouAre:'तुम्ही तयार असता तेव्हा', uploadToSee:'उदाहरण अहवालासाठी फोटो निवडा आणि डेमो चालवा.', simulatedFinding:'काल्पनिक निष्कर्ष · फक्त उदाहरण', possibleSigns:'संभाव्य लक्षणे', exampleCareIdeas:'काळजीची उदाहरणे', cropCaution:'हा ठराविक डेमो नमुना आहे, एआय विश्लेषण किंवा निदान नाही. उपचारापूर्वी स्थानिक कृषी तज्ज्ञांचा सल्ला घ्या.', aboutThisDemo:'या डेमोबद्दल', cropDemoAbout:'फोटो ब्राउझरमध्ये दिसतो. नमुना निकाल फोटोवरून ठरवलेला नाही.', marketIntelligence:'बाजार माहिती', marketPricesTitle:'बाजारभाव', marketPageSub:'नमुना बाजारभावांची तुलना करा आणि खरेदीदारांच्या गरजा पाहा.', searchCrops:'पीक शोधा...', commodity:'पीक', allCrops:'सर्व पिके', vegetables:'भाज्या', fruits:'फळे', grains:'धान्य', market:'बाजार', allMarkets:'सर्व जवळचे बाजार', nearbyMarketPrices:'जवळचे बाजारभाव', priceRangeHint:'प्रति क्विंटल · १२ ऑगस्ट २०२४ चे नमुना दर', minimum:'किमान', maximum:'कमाल', modal:'मोडल', trend:'७ दिवसांचा कल', noCropsFound:'या फिल्टरमध्ये पीक आढळले नाही.', marketDisclaimer:'हे सर्व भाव या प्रोटोटाइपसाठी काल्पनिक नमुने आहेत. चालू भाव स्थानिक बाजारात तपासा.', priceTrend:'भावातील कल', onionNashik:'कांदा · नाशिक बाजार', samplePriceTrend:'नमुना भाव या आठवड्यात वाढले.', buyerConnections:'खरेदीदार संपर्क', buyerConnectionsSub:'नमुना कंपन्या व पीक आवश्यकता.', buyerDisclaimer:'खरेदीदारांचे तपशील उदाहरण आहेत. चौकशी याच ब्राउझरमध्ये राहते; कंपनीला पाठवली जात नाही.', soilAndNutrients:'माती आणि पोषक घटक', soilAnalysisTitle:'माती विश्लेषण', soilPageSub:'लॅब अहवालातील मूल्यांवर नमुना पीक सूचना पाहा.', yourSoilDetails:'तुमच्या मातीचा तपशील', soilFormSub:'असल्यास माती चाचणी अहवालातील मूल्ये भरा.', soilType:'मातीचा प्रकार', blackSoil:'काळी माती', loamySoil:'पोयट्याची माती', sandySoil:'वालुकामय माती', claySoil:'चिकणमाती', notSure:'खात्री नाही', soilPh:'मातीचा पीएच', phRange:'मर्यादा: ०–१४', nitrogen:'नायट्रोजन (N)', phosphorus:'फॉस्फरस (P)', potassium:'पोटॅशियम (K)', optionalValue:'पर्यायी · अहवालातून', soilPhotoOptional:'मातीचा फोटो (पर्यायी)', soilPhotoExplain:'फक्त दृश्य संदर्भासाठी', addPhoto:'फोटो जोडा', visualOnly:'फक्त दृश्य संदर्भ', getSampleSuggestions:'नमुना सूचना मिळवा', soilFormHint:'सूचना सामान्य डेमो माहिती आहे, कृषी सल्ला नाही.', cropSuggestions:'पीक सूचना', basedOnInputs:'निवडलेली माती आणि भरलेल्या मूल्यांवर आधारित.', sampleProfile:'नमुना माती प्रोफाइल', cotton:'कापूस', soybean:'सोयाबीन', sorghum:'ज्वारी', cottonReason:'काळ्या मातीत घेतले जाते; स्थानिक स्थिती तपासा.', soyReason:'योग्य भागात फेरपालटीचे पीक होऊ शकते.', sorghumReason:'पाऊस आणि स्थानिक मार्गदर्शन तपासा.', wheat:'गहू', wheatReason:'हंगाम आणि पाणी अनुकूल असल्यास एक पर्याय.', tomatoReason:'योग्य काळजी आणि स्थानिक स्थितीत शक्य.', groundnut:'भुईमूग', groundnutReason:'योग्य स्थानिक स्थितीत वालुकामय मातीत शक्य.', onionReason:'निचरा आणि स्थानिक हंगाम तपासा.', rice:'भात', riceReason:'पाणी आणि स्थानिक पद्धत अनुकूल असेल तेथे.', enteredNutrients:'भरलेले पोषक घटक', soilMeasureNote:'फोटोवरून पीएच किंवा पोषक घटक मोजता येत नाहीत', soilMeasureSub:'पीएच, नायट्रोजन, फॉस्फरस आणि पोटॅशियमसाठी प्रयोगशाळा चाचणी आवश्यक आहे. फोटो फक्त स्क्रीनवरील पूर्वदृश्यात राहतो.', profilePageSub:'नमुना प्रोफाइल आणि अॅप पसंती व्यवस्थापित करा.', demoSignIn:'डेमो लॉग इन', sampleFarmer:'नमुना शेतकरी प्रोफाइल', demoAccount:'डेमो खाते', farmSize:'शेताचा आकार', acres:'एकर', primaryCrops:'मुख्य पिके', profileCrops:'कांदा, द्राक्षे', memberSince:'सदस्य तारीख', personalDetails:'वैयक्तिक तपशील', profileEditHint:'स्थानिक डेमो प्रोफाइल संपादित करा.', fullName:'पूर्ण नाव', phoneNumber:'फोन नंबर', district:'जिल्हा', state:'राज्य', preferredLanguage:'पसंतीची भाषा', languageSetFromTop:'वरील भाषा मेनूमधून निवडा.', notificationsTitle:'सूचना', notificationSettingHint:'या प्रोटोटाइपमध्ये नमुना आठवणी दिसतात.', saveChanges:'बदल जतन करा', logOut:'लॉग आउट', profileSaved:'तुमचे स्थानिक डेमो प्रोफाइल जतन झाले.', authPlaceholderTitle:'प्रमाणीकरण सध्या नमुना आहे', authPlaceholderText:'लॉग इन आणि साइन अप हे फक्त डेमो आहेत. खाते तयार होत नाही आणि माहिती ब्राउझरबाहेर जात नाही.', openSignIn:'लॉग इन उघडा', login:'लॉग इन', signUp:'साइन अप', welcomeBack:'पुन्हा स्वागत आहे', demoAuthIntro:'डेमो पाहण्यासाठी कोणतीही माहिती भरा.', emailAddress:'ईमेल पत्ता', password:'पासवर्ड', continueDemo:'डेमो सुरू ठेवा', authDisclaimer:'फक्त डेमो. माहिती जतन किंवा पाठवली जात नाही.', demoSignedIn:'तुम्ही डेमोमध्ये आहात', demoSignedInSub:'हा प्रोटोटाइप खाते तयार करत नाही किंवा Supabase शी जोडलेला नाही.', backToFarm:'तुमच्या शेताकडे परत →', dayToday:'आज', dayTue:'मंगळ', dayWed:'बुध', dayThu:'गुरु', dayFri:'शुक्र', daySat:'शनि', daySun:'रवि', enquiryTitle:'चौकशी पाठवा', enquiryIntro:'या डेमोमध्ये संदेश ब्राउझरमध्ये राहील.', yourMessage:'तुमचा संदेश', sendDemoEnquiry:'डेमो चौकशी पाठवा', enquirySaved:'डेमो चौकशी या ब्राउझरमध्ये नोंदवली.', signedOut:'डेमो सत्र संपले.', supportToast:'मदत संपर्क पुढील आवृत्तीत जोडला जाईल.', imageTooLarge:'10 MB पेक्षा लहान फोटो निवडा.', imageRequired:'आधी पिकाचा फोटो निवडा.', analysisLoading:'नमुना निकाल तयार होत आहे…', reportReady:'नमुना निकाल तयार आहे.', validPh:'० ते १४ मधील पीएच भरा.', sampleReportUpdated:'नमुना सूचना अद्ययावत झाल्या.', locationDetected:'डिव्हाइसचे ठिकाण मिळाले. हवामान मूल्ये नमुनाच राहतील.', locationUnavailable:'ठिकाण मिळाले नाही. यादीतून निवडा.', markReadDone:'नमुना सूचना वाचलेल्या म्हणून दाखवल्या.', profileRequired:'जतन करण्यापूर्वी नाव भरा.', searchNothing:'पृष्ठ सापडले नाही. हवामान, बाजार, माती किंवा पीक शोधा.', locationNashik:'नाशिक, महाराष्ट्र', locationPune:'पुणे, महाराष्ट्र', locationNagpur:'नागपूर, महाराष्ट्र', locationKolhapur:'कोल्हापूर, महाराष्ट्र'
 };
 
-Object.assign(en, { cropsCount: 'crops', sendEnquiry: 'Send enquiry', typicalProfile: 'Typical profile' });
-Object.assign(hi, { cropsCount: 'फसलें', sendEnquiry: 'पूछताछ करें', typicalProfile: 'सामान्य प्रोफ़ाइल' });
-Object.assign(mr, { cropsCount: 'पिके', sendEnquiry: 'चौकशी करा', typicalProfile: 'सामान्य नमुना' });
+Object.assign(en, {
+  cropsCount: 'crops', sendEnquiry: 'Send enquiry', typicalProfile: 'Typical profile',
+  statusWaiting: 'WAITING', statusReady: 'READY', statusDemo: 'DEMO…', statusSimulated: 'SIMULATED',
+  statusSample: 'SAMPLE', statusUpdated: 'UPDATED', demoListing: 'DEMO LISTING',
+  phPromptMissing: 'Enter pH to include it in this sample report.',
+  buyer1Location: 'Nashik · 18 km away',
+  buyer1Detail: 'Seeking clean, graded produce from local growers. Indicative minimum lot: 20 quintals.',
+  buyer2Location: 'Pune · 92 km away',
+  buyer2Detail: 'Interested in seasonal fruit and vegetables with consistent quality. Sample listing.',
+  buyer3Location: 'Lasalgaon · 32 km away',
+  buyer3Detail: 'Bulk buyer directory entry for locally sourced crops. Sample listing.',
+  cropTomatoDisease: 'Leaf spot (example)',
+  cropTomatoSymptoms: 'Small dark spots with pale edges can appear on older leaves in this fictional example.',
+  cropTomatoCare1: 'Remove badly affected leaves and avoid handling wet foliage.',
+  cropTomatoCare2: 'Keep plants spaced for airflow and water near the soil.',
+  cropTomatoCare3: 'Ask a local agricultural expert before choosing any treatment.',
+  cropGrapeDisease: 'Powdery mildew (example)',
+  cropGrapeSymptoms: 'A faint pale coating on leaf surfaces is shown here as a sample symptom description.',
+  cropGrapeCare1: 'Inspect both sides of leaves and improve airflow through the canopy.',
+  cropGrapeCare2: 'Follow local extension guidance and product label directions.',
+  cropGrapeCare3: 'Ask a local expert to confirm any suspected issue.',
+  cropOnionDisease: 'Purple blotch (example)',
+  cropOnionSymptoms: 'Elongated marks on older leaves are described in this sample result.',
+  cropOnionCare1: 'Avoid overhead watering where practical and remove severely affected debris.',
+  cropOnionCare2: 'Check nearby plants and monitor after humid weather.',
+  cropOnionCare3: 'Confirm the cause with a local crop adviser before treatment.',
+  cropCottonDisease: 'Leaf curl symptoms (example)',
+  cropCottonSymptoms: 'Leaf curling is described as an example observation and can have many causes.',
+  cropCottonCare1: 'Check for insects on leaf undersides and note how widely symptoms are spread.',
+  cropCottonCare2: 'Use integrated pest management guidance from your local extension service.',
+  cropCottonCare3: 'Do not treat based only on this simulated result.',
+  cropSoybeanDisease: 'Leaf spot (example)',
+  cropSoybeanSymptoms: 'Small brown lesions are included as a sample finding, not an image-based detection.',
+  cropSoybeanCare1: 'Monitor the crop and remove plant debris after harvest.',
+  cropSoybeanCare2: 'Avoid prolonged leaf wetness when planning irrigation.',
+  cropSoybeanCare3: 'Seek a confirmed diagnosis before any crop protection action.',
+});
+Object.assign(hi, {
+  cropsCount: 'फसलें', sendEnquiry: 'पूछताछ करें', typicalProfile: 'सामान्य प्रोफ़ाइल',
+  statusWaiting: 'प्रतीक्षा', statusReady: 'तैयार', statusDemo: 'डेमो…', statusSimulated: 'नकली डेमो',
+  statusSample: 'नमूना', statusUpdated: 'अपडेट हुआ', demoListing: 'डेमो सूची',
+  phPromptMissing: 'इस नमूना रिपोर्ट में शामिल करने के लिए पीएच दर्ज करें।',
+  buyer1Location: 'नाशिक · 18 किमी दूर',
+  buyer1Detail: 'स्थानीय किसानों से साफ़ और ग्रेड की गई उपज की तलाश। सांकेतिक न्यूनतम लॉट: 20 क्विंटल।',
+  buyer2Location: 'पुणे · 92 किमी दूर',
+  buyer2Detail: 'एकसमान गुणवत्ता वाले मौसमी फल और सब्ज़ियों में रुचि। नमूना सूची।',
+  buyer3Location: 'लासलगाँव · 32 किमी दूर',
+  buyer3Detail: 'स्थानीय रूप से उगाई गई फसलों के लिए थोक खरीदार निर्देशिका। नमूना सूची।',
+  cropTomatoDisease: 'पत्ती धब्बा रोग (उदाहरण)',
+  cropTomatoSymptoms: 'इस काल्पनिक उदाहरण में पुरानी पत्तियों पर हल्के किनारों वाले छोटे गहरे धब्बे दिख सकते हैं।',
+  cropTomatoCare1: 'अधिक प्रभावित पत्तियाँ हटाएँ और गीली पत्तियों को छूने से बचें।',
+  cropTomatoCare2: 'हवा के प्रवाह के लिए पौधों के बीच दूरी रखें और मिट्टी के पास पानी दें।',
+  cropTomatoCare3: 'किसी भी उपचार से पहले स्थानीय कृषि विशेषज्ञ से सलाह लें।',
+  cropGrapeDisease: 'चूर्णिल आसिता / पाउडरी मिल्ड्यू (उदाहरण)',
+  cropGrapeSymptoms: 'यहाँ पत्तियों की सतह पर हल्की सफ़ेद परत एक नमूना लक्षण के रूप में दिखाई गई है।',
+  cropGrapeCare1: 'पत्तियों के दोनों ओर जाँचें और बेलों के बीच हवा का संचार बढ़ाएँ।',
+  cropGrapeCare2: 'स्थानीय कृषि विस्तार मार्गदर्शन और उत्पाद लेबल के निर्देशों का पालन करें।',
+  cropGrapeCare3: 'किसी भी संदिग्ध समस्या की पुष्टि स्थानीय विशेषज्ञ से कराएँ।',
+  cropOnionDisease: 'बैंगनी धब्बा / पर्पल ब्लॉच (उदाहरण)',
+  cropOnionSymptoms: 'इस नमूना परिणाम में पुरानी पत्तियों पर लंबे निशान बताए गए हैं।',
+  cropOnionCare1: 'जहाँ संभव हो ऊपर से सिंचाई से बचें और अधिक प्रभावित अवशेष हटाएँ।',
+  cropOnionCare2: 'आसपास के पौधों की जाँच करें और नमी वाले मौसम के बाद निगरानी रखें।',
+  cropOnionCare3: 'उपचार से पहले स्थानीय फसल सलाहकार से कारण की पुष्टि करें।',
+  cropCottonDisease: 'पत्ती मुड़ने के लक्षण (उदाहरण)',
+  cropCottonSymptoms: 'पत्ती का मुड़ना एक उदाहरण के रूप में दर्शाया गया है और इसके कई कारण हो सकते हैं।',
+  cropCottonCare1: 'पत्तियों के नीचे कीटों की जाँच करें और देखें कि लक्षण कितनी दूर तक फैले हैं।',
+  cropCottonCare2: 'स्थानीय विस्तार सेवा से एकीकृत कीट प्रबंधन (IPM) सलाह लें।',
+  cropCottonCare3: 'केवल इस नकली परिणाम के आधार पर कोई उपचार न करें।',
+  cropSoybeanDisease: 'पत्ती धब्बा (उदाहरण)',
+  cropSoybeanSymptoms: 'छोटे भूरे धब्बे एक नमूना उदाहरण के रूप में शामिल हैं, फ़ोटो-आधारित पहचान नहीं।',
+  cropSoybeanCare1: 'फसल की निगरानी करें और कटाई के बाद पौधों के अवशेष हटा दें।',
+  cropSoybeanCare2: 'सिंचाई की योजना बनाते समय पत्तियों को लंबे समय तक गीला न रहने दें।',
+  cropSoybeanCare3: 'किसी भी फसल सुरक्षा उपाय से पहले पक्का निदान कराएँ।',
+});
+Object.assign(mr, {
+  cropsCount: 'पिके', sendEnquiry: 'चौकशी करा', typicalProfile: 'सामान्य नमुना',
+  statusWaiting: 'प्रतीक्षेत', statusReady: 'तयार', statusDemo: 'डेमो…', statusSimulated: 'नमुना डेमो',
+  statusSample: 'नमुना', statusUpdated: 'अद्ययावत', demoListing: 'डेमो यादी',
+  phPromptMissing: 'या नमुना अहवालात समाविष्ट करण्यासाठी पीएच भरा.',
+  buyer1Location: 'नाशिक · १८ किमी दूर',
+  buyer1Detail: 'स्थानिक शेतकऱ्यांकडून स्वच्छ व प्रतवारी केलेल्या मालाची गरज. अंदाजे किमान लॉट: २० क्विंटल.',
+  buyer2Location: 'पुणे · ९२ किमी दूर',
+  buyer2Detail: 'दर्जेदार हंगामी फळे आणि भाजीपाल्यात स्वारस्य. नमुना यादी.',
+  buyer3Location: 'लासलगाव · ३२ किमी दूर',
+  buyer3Detail: 'स्थानिक पिकांसाठी घाऊक खरेदीदार निर्देशिका. नमुना यादी.',
+  cropTomatoDisease: 'पानांवरील ठिपके (उदाहरण)',
+  cropTomatoSymptoms: 'या काल्पनिक उदाहरणात जुन्या पानांवर फिकट कडा असलेले छोटे गडद ठिपके दिसू शकतात.',
+  cropTomatoCare1: 'जास्त बाधित पाने काढून टाका आणि ओल्या पानांना हात लावणे टाळा.',
+  cropTomatoCare2: 'हवा खेळती राहण्यासाठी रोपांमध्ये योग्य अंतर ठेवा आणि मुळाशी पाणी द्या.',
+  cropTomatoCare3: 'कोणतेही उपचार करण्यापूर्वी स्थानिक कृषी तज्ज्ञांचा सल्ला घ्या.',
+  cropGrapeDisease: 'भुरी रोग (उदाहरण)',
+  cropGrapeSymptoms: 'येथे पानांच्या पृष्ठभागावर पांढरट थर हा नमुना लक्षणाचा भाग म्हणून दाखवला आहे.',
+  cropGrapeCare1: 'पानांच्या दोन्ही बाजू तपासा आणि वेलींमध्ये हवा खेळती राहील याची काळजी घ्या.',
+  cropGrapeCare2: 'स्थानिक कृषी मार्गदर्शन आणि औषधाच्या लेबलवरील सूचनांचे पालन करा.',
+  cropGrapeCare3: 'कोणत्याही संशयास्पद समस्येची खात्री स्थानिक तज्ज्ञांकडून करून घ्या.',
+  cropOnionDisease: 'जांभळा करपा (उदाहरण)',
+  cropOnionSymptoms: 'या नमुना निकालात जुन्या पानांवर लांबट डागांचे वर्णन दिले आहे.',
+  cropOnionCare1: 'शक्यतो वरून पाणी देणे टाळा आणि जास्त बाधित भाग काढून टाका.',
+  cropOnionCare2: 'जवळच्या रोपांची पाहणी करा आणि दमट हवामानानंतर लक्ष ठेवा.',
+  cropOnionCare3: 'उपचारापूर्वी स्थानिक पीक सल्लागाराकडून कारणाची खात्री करा.',
+  cropCottonDisease: 'पाने मुरडण्याची लक्षणे (उदाहरण)',
+  cropCottonSymptoms: 'पाने मुरडणे हे उदाहरण म्हणून दिले आहे; याची अनेक कारणे असू शकतात.',
+  cropCottonCare1: 'पानांच्या खालच्या बाजूला किडी तपासा आणि लक्षणे किती पसरली आहेत ते पाहा.',
+  cropCottonCare2: 'स्थानिक कृषी विस्तार सेवेकडून एकात्मिक कीड व्यवस्थापन मार्गदर्शन घ्या.',
+  cropCottonCare3: 'केवळ या नमुना निकालावर आधारित कोणतेही उपचार करू नका.',
+  cropSoybeanDisease: 'पानांवरील ठिपके (उदाहरण)',
+  cropSoybeanSymptoms: 'छोटे तपकिरी डाग हे नमुना उदाहरण म्हणून दिले आहेत, फोटोवरील निदान नाही.',
+  cropSoybeanCare1: 'पिकाचे निरीक्षण करा आणि काढणीनंतर पिकाचे अवशेष काढून टाका.',
+  cropSoybeanCare2: 'सिंचनाचे नियोजन करताना पाने जास्त वेळ ओली राहणार नाहीत याची काळजी घ्या.',
+  cropSoybeanCare3: 'कोणत्याही पीक संरक्षण उपायापूर्वी खात्रीशीर निदान करून घ्या.',
+});
 
 const dictionaries = { en, hi, mr };
 let currentLanguage = 'en';
@@ -32,6 +140,10 @@ export function setLanguage(language) {
 
 export function translate(key) {
   return dictionaries[currentLanguage]?.[key] ?? en[key] ?? key;
+}
+
+export function translateIn(language, key) {
+  return dictionaries[language]?.[key] ?? en[key] ?? key;
 }
 
 export function getLanguage() {

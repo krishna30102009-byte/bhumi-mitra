@@ -6,20 +6,36 @@ export function initCropHealth(showToast) {
   const drop = document.querySelector('#crop-drop-zone');
   const preview = document.querySelector('#crop-preview');
   const analyse = document.querySelector('#crop-analyse');
+  const statusEl = document.querySelector('#crop-status');
   let objectUrl = '';
   let selectedFile = null;
+  let statusKey = 'statusWaiting';
+  let lastResultKey = '';
+
+  const updateStatus = (key) => {
+    statusKey = key;
+    statusEl.textContent = translate(key);
+  };
+
+  const renderResult = (key) => {
+    const result = cropDemoResults[key] || cropDemoResults.tomato;
+    document.querySelector('#result-disease').textContent = translate(result.diseaseKey);
+    document.querySelector('#result-symptoms').textContent = translate(result.symptomsKey);
+    document.querySelector('#result-care').innerHTML = result.careKeys.map((careKey) => `<li>${translate(careKey)}</li>`).join('');
+  };
 
   const clearImage = () => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = '';
     selectedFile = null;
+    lastResultKey = '';
     input.value = '';
     preview.hidden = true;
     drop.hidden = false;
     analyse.disabled = true;
     document.querySelector('#crop-result').hidden = true;
     document.querySelector('#crop-empty').hidden = false;
-    document.querySelector('#crop-status').textContent = 'WAITING';
+    updateStatus('statusWaiting');
   };
 
   const setImage = (file) => {
@@ -35,6 +51,7 @@ export function initCropHealth(showToast) {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     selectedFile = file;
+    lastResultKey = '';
     preview.querySelector('img').src = objectUrl;
     document.querySelector('#crop-file-name').textContent = file.name;
     preview.hidden = false;
@@ -42,7 +59,7 @@ export function initCropHealth(showToast) {
     analyse.disabled = false;
     document.querySelector('#crop-result').hidden = true;
     document.querySelector('#crop-empty').hidden = false;
-    document.querySelector('#crop-status').textContent = 'READY';
+    updateStatus('statusReady');
   };
 
   document.querySelector('#crop-browse').addEventListener('click', () => input.click());
@@ -73,19 +90,26 @@ export function initCropHealth(showToast) {
       return;
     }
     analyse.disabled = true;
-    document.querySelector('#crop-status').textContent = 'DEMO…';
+    updateStatus('statusDemo');
     document.querySelector('#result-disease').textContent = translate('analysisLoading');
     document.querySelector('#crop-empty').hidden = true;
     document.querySelector('#crop-result').hidden = false;
     window.setTimeout(() => {
       const key = document.querySelector('#crop-type').value;
-      const result = cropDemoResults[key] || cropDemoResults.tomato;
-      document.querySelector('#result-disease').textContent = result.disease;
-      document.querySelector('#result-symptoms').textContent = result.symptoms;
-      document.querySelector('#result-care').innerHTML = result.care.map((idea) => `<li>${idea}</li>`).join('');
-      document.querySelector('#crop-status').textContent = 'SIMULATED';
+      lastResultKey = key;
+      renderResult(key);
+      updateStatus('statusSimulated');
       analyse.disabled = false;
       showToast(translate('reportReady'));
     }, 560);
   });
+
+  return {
+    refresh: () => {
+      updateStatus(statusKey);
+      if (lastResultKey && !document.querySelector('#crop-result').hidden) {
+        renderResult(lastResultKey);
+      }
+    },
+  };
 }
