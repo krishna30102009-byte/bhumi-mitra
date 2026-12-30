@@ -125,8 +125,8 @@ smart-krishi/
    - Add an **Install / App Info** section showing app version and Capacitor/Web mode indicator.
 
 #### 1D. Android App & Quality Verification (Phase 1 Wrap-up)
-- [ ] Add `manifest.json` + basic app icons & splash screen branding for **Bhumi Mitra**.
-- [ ] Test **Capacitor Android back button** behavior (close modal → close drawer → navigate to Dashboard → exit prompt).
+- [x] Add `manifest.json` + basic app icons & splash screen branding for **Bhumi Mitra**.
+- [x] Test **Capacitor Android back button** behavior (close modal → close drawer → navigate to Dashboard → exit prompt).
 - [ ] Responsive QA across key viewports: `360×800` (small Android), `412×915` (standard Android), `768×1024` (tablet), `1366×768` / `1440×900` (desktop).
 - [ ] Test all 3 languages for text overflow, truncation, or broken alignment on mobile buttons/tables.
 - [ ] Build & test a **Phase 1 release-candidate testing APK** on at least 2 real Android devices.

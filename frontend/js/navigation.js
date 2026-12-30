@@ -43,6 +43,35 @@ export function initNavigation() {
     } else document.querySelector('.mobile-nav-scrim')?.remove();
   });
 
+  // Capacitor Android hardware back button handling (safe no-op on web browsers).
+  const capacitorApp = window.Capacitor?.Plugins?.App;
+  if (capacitorApp?.addListener) {
+    capacitorApp.addListener('backButton', () => {
+      const authModal = document.querySelector('#modal-backdrop');
+      if (authModal && !authModal.hidden) {
+        document.querySelector('#modal-close')?.click();
+        return;
+      }
+      const enquiryModal = document.querySelector('.enquiry-backdrop:not([hidden])');
+      if (enquiryModal) {
+        enquiryModal.hidden = true;
+        return;
+      }
+      const sidebar = document.querySelector('#sidebar');
+      if (sidebar?.classList.contains('mobile-open')) {
+        sidebar.classList.remove('mobile-open');
+        document.querySelector('.mobile-nav-scrim')?.remove();
+        return;
+      }
+      const current = document.querySelector('.view.active')?.dataset.view || 'dashboard';
+      if (current !== 'dashboard') {
+        navigate('dashboard');
+        return;
+      }
+      capacitorApp.exitApp?.();
+    });
+  }
+
   const initialRoute = window.location.hash.slice(1);
   navigate(routeLabels[initialRoute] ? initialRoute : 'dashboard');
   return {
