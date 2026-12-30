@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import dns from 'node:dns/promises';
 import { Router } from 'express';
 import { db, sanitizeFarmer } from '../db/database.js';
 import { generateSessionToken, hashPassword, hashToken, verifyPassword } from '../utils/crypto.js';
@@ -11,6 +12,49 @@ const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const VERIFY_TTL_MS = 15 * 60 * 1000;
 const MAX_VERIFY_ATTEMPTS = 5;
 
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  'example.com', 'example.org', 'example.net', 'test.com', 'fake.com', 'dummy.com',
+  'mailinator.com', 'tempmail.com', 'yopmail.com', 'guerrillamail.com', '10minutemail.com',
+  'trashmail.com', 'sharklasers.com',
+]);
+const BLOCKED_LOCAL_PARTS = /^(example\d*|test\d*|demo\d*|sample\d*|fake\d*|asdf+|qwerty+|abc\d*)$/i;
+const WEAK_PASSWORDS = new Set([
+  '123456', '1234567', '12345678', '123456789', '1234567890', '00000000', '11111111',
+  'password', 'password1', 'password123', 'qwerty123', 'admin123', 'welcome1', 'abcdef12',
+]);
+
+async function validateRealEmail(email) {
+  const match = email.match(/^([^\s@]+)@([^\s@]+\.[^\s@]{2,})$/);
+  if (!match) return 'Please enter a valid email address.';
+  const [, localPart, domain] = match;
+  if (BLOCKED_EMAIL_DOMAINS.has(domain) || BLOCKED_LOCAL_PARTS.test(localPart)) {
+    return 'Please use your real personal email address (not an example or temporary email).';
+  }
+  try {
+    const mx = await dns.resolveMx(domain);
+    if (!mx || mx.length === 0) {
+      return 'This email domain cannot receive emails. Please use a real email address.';
+    }
+  } catch (err) {
+    if (err?.code === 'ENOTFOUND' || err?.code === 'ENODATA') {
+      return 'This email domain does not exist. Please enter a real email address.';
+    }
+  }
+  return '';
+}
+
+function validateStrongPassword(password) {
+  if (password.length < 8) {
+    return 'Password must be at least 8 characters long.';
+  }
+  if (WEAK_PASSWORDS.has(password.toLowerCase()) || /^(.)\1+$/.test(password)) {
+    return 'This password is too weak. Choose a stronger password.';
+  }
+  if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+    return 'Password must include both letters and numbers (e.g., Farm@2026).';
+  }
+  return '';
+}
 function issueSession(farmerId) {
   const { token, tokenHash } = generateSessionToken();
   const expiresAt = Date.now() + SESSION_TTL_MS;
@@ -54,11 +98,13 @@ router.post('/signup', authLimiter, async (request, response) => {
   if (!fullName || fullName.length < 2) {
     return response.status(400).json({ error: 'Please enter your full name.' });
   }
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return response.status(400).json({ error: 'Please enter a valid email address.' });
+  const emailError = await validateRealEmail(email);
+  if (emailError) {
+    return response.status(400).json({ error: emailError });
   }
-  if (password.length < 6) {
-    return response.status(400).json({ error: 'Password must be at least 6 characters.' });
+  const passwordError = validateStrongPassword(password);
+  if (passwordError) {
+    return response.status(400).json({ error: passwordError });
   }
 
   const existing = db.prepare('SELECT id, email_verified FROM farmers WHERE email = ?').get(email);

@@ -133,7 +133,11 @@ function initAuthModal() {
     }
   };
 
+  const closeBtn = document.querySelector('#modal-close');
+  const isGateActive = () => !getAuthToken();
+
   const close = () => {
+    if (isGateActive()) return;
     backdrop.hidden = true;
     document.querySelector('#auth-complete').hidden = true;
     if (verifyForm) verifyForm.hidden = true;
@@ -142,6 +146,14 @@ function initAuthModal() {
     showError('');
     showVerifyError('');
     showDevCode('');
+  };
+
+  const openModal = (mode = 'signup') => {
+    backdrop.hidden = false;
+    if (closeBtn) closeBtn.hidden = isGateActive();
+    setMode(mode);
+    if (mode === 'signup') document.querySelector('#auth-name')?.focus();
+    else document.querySelector('#auth-email')?.focus();
   };
 
   const setMode = (mode) => {
@@ -178,12 +190,10 @@ function initAuthModal() {
 
   document.addEventListener('click', (event) => {
     if (event.target.closest('[data-action="open-auth"]')) {
-      backdrop.hidden = false;
-      setMode('login');
-      document.querySelector('#auth-email').focus();
+      openModal(isGateActive() ? 'signup' : 'login');
     }
   });
-  document.querySelector('#modal-close').addEventListener('click', close);
+  closeBtn?.addEventListener('click', close);
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !backdrop.hidden) close(); });
   document.querySelectorAll('[data-auth-tab]').forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.authTab)));
@@ -221,6 +231,7 @@ function initAuthModal() {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
       updateProfileDisplay(data.farmer);
       onAuthChange();
+      if (closeBtn) closeBtn.hidden = false;
       verifyForm.hidden = true;
       document.querySelector('#auth-complete').hidden = false;
       showToast(translate('authSignedUpToast'));
@@ -239,6 +250,16 @@ function initAuthModal() {
     const password = document.querySelector('#auth-password').value;
     const payload = { email, password };
     if (mode === 'signup') {
+      const blockedDomains = ['example.com', 'example.org', 'example.net', 'test.com', 'fake.com', 'mailinator.com', 'tempmail.com', 'yopmail.com'];
+      const [localPart = '', domain = ''] = email.toLowerCase().split('@');
+      if (blockedDomains.includes(domain) || /^(example\d*|test\d*|demo\d*|fake\d*|asdf+|qwerty+|abc\d*)$/i.test(localPart)) {
+        showError(translate('invalidRealEmail'));
+        return;
+      }
+      if (password.length < 8 || !/[a-zA-Z]/.test(password) || !/\d/.test(password) || /^(.)\1+$/.test(password) || ['12345678', '123456789', '1234567890', 'password', 'password123'].includes(password.toLowerCase())) {
+        showError(translate('weakPasswordMsg'));
+        return;
+      }
       payload.name = document.querySelector('#auth-name').value.trim();
       payload.phone = document.querySelector('#auth-phone')?.value.trim() || '';
       payload.district = document.querySelector('#auth-district')?.value.trim() || 'Nashik';
@@ -262,6 +283,7 @@ function initAuthModal() {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
       updateProfileDisplay(data.farmer);
       onAuthChange();
+      if (closeBtn) closeBtn.hidden = false;
       form.hidden = true;
       document.querySelector('#auth-complete').hidden = false;
       showToast(translate('authSignedInToast'));
@@ -277,6 +299,10 @@ function initAuthModal() {
     }
   });
   document.querySelector('#auth-done').addEventListener('click', close);
+  if (isGateActive()) {
+    openModal('signup');
+  }
+  return { openModal };
 }
 
 async function restoreAuthSession() {
@@ -299,7 +325,7 @@ async function restoreAuthSession() {
   }
 }
 
-function initProfile() {
+function initProfile(authModal) {
   updateProfileDisplay(getProfile());
   restoreAuthSession();
   document.querySelector('#profile-form').addEventListener('submit', async (event) => {
@@ -349,6 +375,7 @@ function initProfile() {
     updateProfileDisplay(getProfile());
     onAuthChange();
     showToast(translate('signedOut'));
+    authModal.openModal('login');
   });
   document.querySelector('#notification-toggle').addEventListener('click', (event) => {
     const button = event.currentTarget;
@@ -490,8 +517,8 @@ onAuthChange = () => {
   cropHealth.syncFromServer();
   soil.syncFromServer();
 };
-initAuthModal();
-initProfile();
+const authModal = initAuthModal();
+initProfile(authModal);
 initHeader(showToast);
 initSearch(navigation, market);
 initLanguage(navigation, weather, market, cropHealth, soil);
