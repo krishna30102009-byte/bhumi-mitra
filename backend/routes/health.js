@@ -2,13 +2,13 @@ import { Router } from 'express';
 
 const router = Router();
 
-// Small scaffold endpoint to confirm the local Express process is running.
+// Health endpoint to confirm Express, SQLite database, and auth status.
 router.get('/health', (_request, response) => {
   response.json({
     status: 'ok',
     app: 'Bhumi Mitra',
-    stage: 'frontend-prototype',
-    integrations: { supabase: false, weather: false, cropAnalysis: false, market: false },
+    stage: 'phase-2a-auth-db',
+    integrations: { database: 'sqlite', auth: true, weather: false, cropAnalysis: false, market: false },
   });
 });
 

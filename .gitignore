@@ -6,6 +6,11 @@ dist/
 build/
 android/app/build/
 android/.gradle/
+android/.idea/
+backend/data/
+*.db
+*.db-wal
+*.db-shm
 ios/App/Pods/
 .DS_Store
 Thumbs.db

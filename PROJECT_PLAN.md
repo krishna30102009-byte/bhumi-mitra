@@ -135,19 +135,19 @@ smart-krishi/
 
 ---
 
-### Phase 2: Backend, Database & Authentication *(Future — After Phase 1 Sign-off)*
+### Phase 2: Backend, Database & Authentication *(In Progress)*
 **Goal:** Replace localStorage demos with a secure, real backend API and database.
 
-- [ ] **Database Setup (Supabase / PostgreSQL or MongoDB):** Design tables for `farmers`, `farm_plots`, `soil_reports`, `crop_scans`, `market_prices`, `buyers`, and `enquiries`.
-- [ ] **Authentication:** Real farmer signup/login (Phone OTP or Email/Password via Supabase Auth), secure session tokens, logout, and protected routes.
+- [x] **Database Setup (SQLite local + PostgreSQL/Supabase schema):** Designed schema (`backend/db/schema.sql`) and initialized local SQLite database (`backend/db/database.js`) for `farmers`, `sessions`, `soil_reports`, `crop_scans`, and `enquiries`.
+- [x] **Authentication:** Real farmer signup/login (`POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`) with `scrypt` password hashing, bearer session tokens, and live frontend modal integration.
 - [ ] **API Layer (Express.js):** Expand `backend/routes/` with REST endpoints:
-  - `/api/profile` (GET, PUT)
+  - [x] `/api/profile` (GET, PUT)
   - `/api/weather` (proxy with caching)
   - `/api/market/prices` & `/api/buyers` & `/api/enquiries`
   - `/api/soil/reports` (GET, POST)
   - `/api/crop/scans` (GET, POST + cloud image storage)
 - [ ] **Cloud Storage:** Store uploaded crop leaf photos and optional soil photos securely with size/type validation.
-- [ ] **Environment & Security:** `.env` config, CORS policies for web + Capacitor origins, rate limiting, and input validation.
+- [x] **Environment & Security:** `.env.example` config, CORS policies for web + Capacitor origins, rate limiting on auth, and input validation.
 
 ---
 

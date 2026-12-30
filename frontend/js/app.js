@@ -6,7 +6,34 @@ import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
+const AUTH_TOKEN_KEY = 'bhumiMitra.authToken.v1';
 let toastTimer;
+let currentAuthUser = null;
+
+function getAuthToken() {
+  try { return localStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch { return ''; }
+}
+
+function setAuthToken(token) {
+  try {
+    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+    else localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch { /* ignore */ }
+}
+
+async function apiRequest(url, options = {}) {
+  const token = getAuthToken();
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(url, { ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data.error || translate('authServerError'));
+    err.status = response.status;
+    throw err;
+  }
+  return data;
+}
 
 function showToast(message, type = '') {
   const region = document.querySelector('#toast-region');
@@ -64,22 +91,67 @@ function updateProfileDisplay(profile) {
   document.querySelector('#profile-display-name').textContent = name;
   document.querySelector('#header-avatar').textContent = initials(name);
   document.querySelector('#profile-avatar').textContent = initials(name);
+
+  const badge = document.querySelector('#profile-account-badge');
+  const subtitle = document.querySelector('#profile-account-subtitle');
+  const statusTitle = document.querySelector('#auth-status-title');
+  const statusDesc = document.querySelector('#auth-status-desc');
+  const statusBtn = document.querySelector('#auth-status-btn');
+  const memberSince = document.querySelector('#profile-member-since');
+
+  if (currentAuthUser) {
+    badge?.classList.add('active-account');
+    if (badge) badge.querySelector('span').textContent = translate('activeAccountBadge');
+    if (subtitle) subtitle.textContent = currentAuthUser.email || translate('activeAccountSub');
+    if (statusTitle) statusTitle.textContent = translate('demoSignedIn');
+    if (statusDesc) statusDesc.textContent = `${currentAuthUser.email} · ${translate('activeAccountSub')}`;
+    if (statusBtn) statusBtn.hidden = true;
+    if (memberSince && currentAuthUser.createdAt) {
+      const date = new Date(currentAuthUser.createdAt);
+      if (!Number.isNaN(date.getTime())) {
+        memberSince.textContent = date.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+      }
+    }
+  } else {
+    badge?.classList.remove('active-account');
+    if (badge) badge.querySelector('span').textContent = translate('demoAccount');
+    if (subtitle) subtitle.textContent = translate('sampleFarmer');
+    if (statusTitle) statusTitle.textContent = translate('authPlaceholderTitle');
+    if (statusDesc) statusDesc.textContent = translate('authPlaceholderText');
+    if (statusBtn) statusBtn.hidden = false;
+    if (memberSince) memberSince.textContent = 'Aug 2024';
+  }
 }
 
 function initAuthModal() {
   const backdrop = document.querySelector('#modal-backdrop');
+  const errorBox = document.querySelector('#auth-error');
+  const form = document.querySelector('#auth-form');
+  const submitBtn = document.querySelector('#auth-submit');
+
+  const showError = (msg) => {
+    if (!errorBox) return;
+    errorBox.textContent = msg;
+    errorBox.hidden = !msg;
+  };
+
   const close = () => {
     backdrop.hidden = true;
     document.querySelector('#auth-complete').hidden = true;
-    document.querySelector('#auth-form').hidden = false;
+    form.hidden = false;
+    showError('');
   };
+
   const setMode = (mode) => {
     document.querySelectorAll('[data-auth-tab]').forEach((tab) => tab.classList.toggle('active', tab.dataset.authTab === mode));
     document.querySelector('#auth-name-field').hidden = mode !== 'signup';
     document.querySelector('#auth-name').required = mode === 'signup';
     document.querySelector('#auth-title').textContent = translate(mode === 'signup' ? 'signUp' : 'welcomeBack');
-    document.querySelector('#auth-submit').textContent = `${translate(mode === 'signup' ? 'signUp' : 'continueDemo')} →`;
-    document.querySelector('#auth-form').dataset.mode = mode;
+    const introEl = document.querySelector('#auth-intro');
+    if (introEl) introEl.textContent = translate(mode === 'signup' ? 'signupIntro' : 'demoAuthIntro');
+    submitBtn.textContent = `${translate(mode === 'signup' ? 'signUp' : 'login')} →`;
+    form.dataset.mode = mode;
+    showError('');
   };
 
   document.addEventListener('click', (event) => {
@@ -93,17 +165,68 @@ function initAuthModal() {
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !backdrop.hidden) close(); });
   document.querySelectorAll('[data-auth-tab]').forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.authTab)));
-  document.querySelector('#auth-form').addEventListener('submit', (event) => {
+
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    document.querySelector('#auth-form').hidden = true;
-    document.querySelector('#auth-complete').hidden = false;
+    const mode = form.dataset.mode === 'signup' ? 'signup' : 'login';
+    const email = document.querySelector('#auth-email').value.trim();
+    const password = document.querySelector('#auth-password').value;
+    const payload = { email, password };
+    if (mode === 'signup') {
+      payload.name = document.querySelector('#auth-name').value.trim();
+      payload.phone = document.querySelector('#auth-phone')?.value.trim() || '';
+      payload.district = document.querySelector('#auth-district')?.value.trim() || 'Nashik';
+    }
+
+    showError('');
+    submitBtn.disabled = true;
+    submitBtn.textContent = translate('authSyncing');
+
+    try {
+      const data = await apiRequest(`/api/auth/${mode}`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      setAuthToken(data.token);
+      currentAuthUser = data.farmer;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
+      updateProfileDisplay(data.farmer);
+      form.hidden = true;
+      document.querySelector('#auth-complete').hidden = false;
+      showToast(translate(mode === 'signup' ? 'authSignedUpToast' : 'authSignedInToast'));
+    } catch (err) {
+      showError(err.message || translate('authServerError'));
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = `${translate(mode === 'signup' ? 'signUp' : 'login')} →`;
+    }
   });
   document.querySelector('#auth-done').addEventListener('click', close);
 }
 
+async function restoreAuthSession() {
+  const token = getAuthToken();
+  if (!token) return;
+  try {
+    const data = await apiRequest('/api/auth/me');
+    if (data?.farmer) {
+      currentAuthUser = data.farmer;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
+      updateProfileDisplay(data.farmer);
+    }
+  } catch (err) {
+    if (err.status === 401) {
+      setAuthToken('');
+      currentAuthUser = null;
+      updateProfileDisplay(getProfile());
+    }
+  }
+}
+
 function initProfile() {
   updateProfileDisplay(getProfile());
-  document.querySelector('#profile-form').addEventListener('submit', (event) => {
+  restoreAuthSession();
+  document.querySelector('#profile-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const profile = {
       name: document.querySelector('#profile-name').value.trim(),
@@ -113,18 +236,43 @@ function initProfile() {
       farmSize: document.querySelector('#profile-farm-size')?.value.trim() || '4.5',
       primaryCrops: document.querySelector('#profile-primary-crops')?.value.trim() || 'Onion, Grapes',
       notificationsOn: document.querySelector('#notification-toggle')?.classList.contains('on') !== false,
+      preferredLanguage: getLanguage(),
     };
     if (!profile.name) {
       showToast(translate('profileRequired'), 'error');
       return;
     }
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    updateProfileDisplay(profile);
+    if (getAuthToken()) {
+      try {
+        const data = await apiRequest('/api/profile', {
+          method: 'PUT',
+          body: JSON.stringify(profile),
+        });
+        currentAuthUser = data.farmer;
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
+        updateProfileDisplay(data.farmer);
+      } catch (err) {
+        showToast(err.message || translate('authServerError'), 'error');
+        return;
+      }
+    } else {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      updateProfileDisplay(profile);
+    }
     const message = document.querySelector('#profile-save-message');
     message.hidden = false;
     showToast(translate('profileSaved'));
   });
-  document.querySelector('[data-action="logout"]').addEventListener('click', () => showToast(translate('signedOut')));
+  document.querySelector('[data-action="logout"]').addEventListener('click', async () => {
+    if (getAuthToken()) {
+      try { await apiRequest('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
+    }
+    setAuthToken('');
+    currentAuthUser = null;
+    localStorage.removeItem(PROFILE_KEY);
+    updateProfileDisplay(getProfile());
+    showToast(translate('signedOut'));
+  });
   document.querySelector('#notification-toggle').addEventListener('click', (event) => {
     const button = event.currentTarget;
     const isOn = button.classList.toggle('on');

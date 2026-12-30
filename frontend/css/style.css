@@ -85,6 +85,13 @@
 .nutri-opt{background:#e7f4e8;color:#24603d}
 .nutri-high{background:#edeafa;color:#553ca8}
 
+/* Phase 2A: Real Auth UI states */
+.auth-error{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#fdecec;border:1px solid #f5c2c2;color:#a12828;font-size:12px;font-weight:500}
+.auth-two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-signup-fields{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.profile-demo-pill.active-account{background:#e7f4e8;color:#1f5b37;border-color:#bfe2c3}
+.profile-demo-pill.active-account i{background:#2e6848}
+
 /* Native-app feel inside Android WebView */
 html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
