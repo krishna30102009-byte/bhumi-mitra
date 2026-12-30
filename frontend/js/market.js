@@ -220,8 +220,10 @@ export function initMarket(showToast) {
       aiBox.hidden = false;
     } catch (err) {
       aiBox.className = 'ai-insight-box ai-insight-warn';
-      const msg = err.data?.code === 'GEMINI_NOT_CONFIGURED' ? translate('aiUnavailableMsg') : err.message;
-      aiBox.innerHTML = `<strong>${translate('aiUnavailableTitle')}</strong><p>${msg}</p>`;
+      const notConfigured = err.data?.code === 'GEMINI_NOT_CONFIGURED';
+      const title = translate(notConfigured ? 'aiUnavailableTitle' : 'aiBusyTitle');
+      const msg = notConfigured ? translate('aiUnavailableMsg') : err.message;
+      aiBox.innerHTML = `<strong>${title}</strong><p>${msg}</p>`;
       aiBox.hidden = false;
     } finally {
       btn.disabled = false;

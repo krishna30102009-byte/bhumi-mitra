@@ -73,10 +73,10 @@ export function initCropHealth(showToast) {
     document.querySelector('#crop-result-disclaimer').textContent = res.disclaimer || translate('cropCaution');
   };
 
-  const renderUnavailable = (msg) => {
-    document.querySelector('#crop-result-kicker').textContent = translate('aiUnavailableTitle');
+  const renderUnavailable = (title, msg) => {
+    document.querySelector('#crop-result-kicker').textContent = title;
     document.querySelector('#crop-confidence-badge').textContent = '!';
-    document.querySelector('#result-disease').textContent = translate('aiUnavailableTitle');
+    document.querySelector('#result-disease').textContent = title;
     document.querySelector('#result-symptoms').textContent = msg || translate('aiUnavailableMsg');
     document.querySelector('#result-care').innerHTML = '';
     document.querySelector('#crop-result-disclaimer').textContent = translate('cropCaution');
@@ -188,7 +188,11 @@ export function initCropHealth(showToast) {
       renderHistory();
       showToast(translate('reportReady'));
     } catch (err) {
-      renderUnavailable(err.data?.code === 'GEMINI_NOT_CONFIGURED' ? translate('aiUnavailableMsg') : err.message);
+      const notConfigured = err.data?.code === 'GEMINI_NOT_CONFIGURED';
+      renderUnavailable(
+        translate(notConfigured ? 'aiUnavailableTitle' : 'aiBusyTitle'),
+        notConfigured ? translate('aiUnavailableMsg') : err.message,
+      );
       updateStatus('statusWaiting');
       showToast(err.message, 'error');
     } finally {

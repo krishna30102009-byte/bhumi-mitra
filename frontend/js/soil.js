@@ -55,7 +55,7 @@ export function initSoil(showToast) {
   const preview = document.querySelector('#soil-preview');
   const noticeEl = document.querySelector('#soil-ai-notice');
 
-  const renderSoilReport = (soilType, ph, n = lastN, p = lastP, k = lastK, analysis = lastAnalysis, errorMsg = '') => {
+  const renderSoilReport = (soilType, ph, n = lastN, p = lastP, k = lastK, analysis = lastAnalysis, errorInfo = null) => {
     document.querySelector('#soil-result-type').textContent = translate(soilLabels[soilType] || 'blackSoil');
     const phInfo = ph ? classifyPh(ph) : null;
     document.querySelector('#soil-result-ph').innerHTML = ph && phInfo
@@ -67,10 +67,10 @@ export function initSoil(showToast) {
     formatNutrient('k', k, 120, 280);
 
     if (noticeEl) {
-      if (errorMsg) {
+      if (errorInfo) {
         noticeEl.hidden = false;
         noticeEl.className = 'ai-insight-box ai-insight-warn';
-        noticeEl.innerHTML = `<strong>${translate('aiUnavailableTitle')}</strong><p>${errorMsg}</p>`;
+        noticeEl.innerHTML = `<strong>${errorInfo.title}</strong><p>${errorInfo.msg}</p>`;
       } else if (analysis) {
         noticeEl.hidden = false;
         noticeEl.className = 'ai-insight-box';
@@ -155,8 +155,11 @@ export function initSoil(showToast) {
     } catch (err) {
       lastAnalysis = null;
       statusKey = 'statusWaiting';
-      const msg = err.data?.code === 'GEMINI_NOT_CONFIGURED' ? translate('aiUnavailableMsg') : err.message;
-      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, null, msg);
+      const notConfigured = err.data?.code === 'GEMINI_NOT_CONFIGURED';
+      renderSoilReport(lastSoilType, lastPh, lastN, lastP, lastK, null, {
+        title: translate(notConfigured ? 'aiUnavailableTitle' : 'aiBusyTitle'),
+        msg: notConfigured ? translate('aiUnavailableMsg') : err.message,
+      });
       showToast(err.message, 'error');
     }
   });

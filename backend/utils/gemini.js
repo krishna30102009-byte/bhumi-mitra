@@ -1,4 +1,6 @@
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const FALLBACK_MODELS = [PRIMARY_MODEL, 'gemini-2.5-flash-lite', 'gemini-3-flash']
+  .filter((model, index, arr) => model && arr.indexOf(model) === index);
 
 const LANGUAGE_NAMES = {
   en: 'English',
@@ -8,6 +10,20 @@ const LANGUAGE_NAMES = {
 
 export function isGeminiConfigured() {
   return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim());
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function requestGeminiModel(model, apiKey, bodyPayload) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(20000),
+    body: JSON.stringify(bodyPayload),
+  });
 }
 
 export async function callGeminiJson({ prompt, imageMimeType = '', imageBase64 = '', language = 'en' }) {
@@ -34,33 +50,48 @@ export async function callGeminiJson({ prompt, imageMimeType = '', imageBase64 =
     });
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(20000),
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  const bodyPayload = {
+    contents: [{ parts }],
+    generationConfig: {
+      temperature: 0.2,
+      responseMimeType: 'application/json',
+    },
+  };
 
-  if (!response.ok) {
-    const bodyText = await response.text().catch(() => '');
-    const err = new Error(`Gemini API error (${response.status}): ${bodyText.slice(0, 180)}`);
-    err.code = 'GEMINI_API_ERROR';
-    throw err;
+  let lastStatus = 502;
+  let lastBody = '';
+
+  for (const model of FALLBACK_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const response = await requestGeminiModel(model, apiKey, bodyPayload);
+      if (response.ok) {
+        const json = await response.json();
+        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!rawText) throw new Error('Gemini returned an empty response.');
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        return JSON.parse(cleaned);
+      }
+
+      lastStatus = response.status;
+      lastBody = await response.text().catch(() => '');
+      const isTransient = response.status === 503 || response.status === 429;
+      if (isTransient && attempt === 0) {
+        await sleep(1000);
+        continue;
+      }
+      break;
+    }
   }
 
-  const json = await response.json();
-  const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  if (!rawText) {
-    throw new Error('Gemini returned an empty response.');
+  const isBusy = lastStatus === 503 || lastStatus === 429;
+  const err = new Error(
+    isBusy
+      ? 'Gemini AI is temporarily experiencing high demand. Please wait a few seconds and try again.'
+      : `Gemini AI request failed (${lastStatus}).`,
+  );
+  err.code = isBusy ? 'GEMINI_BUSY' : 'GEMINI_API_ERROR';
+  if (!isBusy && lastBody) {
+    err.detail = lastBody.slice(0, 180);
   }
-
-  const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-  return JSON.parse(cleaned);
+  throw err;
 }
