@@ -11,7 +11,8 @@
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^9.2.1",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "nodemailer": "^11.4.1"
   },
   "devDependencies": {
     "@capacitor/app": "^9.0.3",

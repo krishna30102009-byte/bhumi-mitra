@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { isRealOtpConfigured } from '../utils/mailer.js';
 
 const router = Router();
 
@@ -11,6 +12,7 @@ router.get('/health', (_request, response) => {
     integrations: {
       database: 'sqlite',
       auth: true,
+      realOtpConfigured: isRealOtpConfigured(),
       profile: true,
       soil: true,
       cropScans: true,

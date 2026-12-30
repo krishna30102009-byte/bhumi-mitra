@@ -62,7 +62,7 @@ function issueSession(farmerId) {
   return token;
 }
 
-async function createAndSendVerification(email, name) {
+async function createAndSendVerification(email, name, phone = '') {
   const code = String(crypto.randomInt(100000, 1000000));
   const codeHash = hashToken(`${email}:${code}`);
   const expiresAt = Date.now() + VERIFY_TTL_MS;
@@ -77,11 +77,13 @@ async function createAndSendVerification(email, name) {
       created_at = CURRENT_TIMESTAMP
   `).run(email, codeHash, expiresAt);
 
-  const delivery = await sendVerificationEmail({ to: email, name, code });
+  const delivery = await sendVerificationEmail({ to: email, phone, name, code });
   const includeDevCode = !delivery.delivered && process.env.NODE_ENV !== 'production';
   return {
     verificationRequired: true,
     email,
+    delivered: delivery.delivered,
+    channels: delivery.channels,
     expiresInMinutes: 15,
     ...(includeDevCode ? { devVerificationCode: code } : {}),
   };
@@ -127,7 +129,7 @@ router.post('/signup', authLimiter, async (request, response) => {
   }
 
   try {
-    const result = await createAndSendVerification(email, fullName);
+    const result = await createAndSendVerification(email, fullName, phone);
     return response.status(201).json(result);
   } catch (err) {
     return response.status(500).json({ error: err.message || 'Could not send verification email.' });
@@ -182,7 +184,7 @@ router.post('/resend-verification', authLimiter, async (request, response) => {
     return response.status(400).json({ error: 'Email address is required.' });
   }
 
-  const farmerRow = db.prepare('SELECT id, full_name, email_verified FROM farmers WHERE email = ?').get(email);
+  const farmerRow = db.prepare('SELECT id, full_name, phone, email_verified FROM farmers WHERE email = ?').get(email);
   if (!farmerRow) {
     return response.status(404).json({ error: 'No account found for this email.' });
   }
@@ -191,7 +193,7 @@ router.post('/resend-verification', authLimiter, async (request, response) => {
   }
 
   try {
-    const result = await createAndSendVerification(email, farmerRow.full_name);
+    const result = await createAndSendVerification(email, farmerRow.full_name, farmerRow.phone || '');
     return response.json(result);
   } catch (err) {
     return response.status(500).json({ error: err.message || 'Could not resend verification code.' });
@@ -212,7 +214,7 @@ router.post('/login', authLimiter, async (request, response) => {
   }
 
   if (!farmerRow.email_verified) {
-    const result = await createAndSendVerification(email, farmerRow.full_name).catch(() => ({
+    const result = await createAndSendVerification(email, farmerRow.full_name, farmerRow.phone || '').catch(() => ({
       verificationRequired: true,
       email,
     }));
