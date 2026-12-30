@@ -76,6 +76,14 @@ Object.assign(en, {
   authSyncing: 'Please wait…',
   authServerError: 'Could not reach the server. Please try again.',
   signedOut: 'You have been logged out.',
+  verifyTitle: 'Verify your email',
+  verifyIntro: 'Enter the 6-digit code sent to',
+  verificationCodeLabel: '6-digit verification code',
+  verifyEmailBtn: 'Verify & continue →',
+  resendCodeBtn: 'Resend code',
+  backToLoginBtn: 'Back to login',
+  codeResentToast: 'A new verification code was sent.',
+  devCodeHint: 'Local dev mode — your verification code:',
 });
 Object.assign(hi, {
   cropsCount: 'फसलें', sendEnquiry: 'पूछताछ करें', typicalProfile: 'सामान्य प्रोफ़ाइल',
@@ -143,6 +151,14 @@ Object.assign(hi, {
   authSyncing: 'कृपया प्रतीक्षा करें…',
   authServerError: 'सर्वर से संपर्क नहीं हो सका। कृपया फिर से प्रयास करें।',
   signedOut: 'आप लॉग आउट हो चुके हैं।',
+  verifyTitle: 'अपना ईमेल सत्यापित करें',
+  verifyIntro: 'इस पते पर भेजा गया 6-अंकीय कोड दर्ज करें:',
+  verificationCodeLabel: '6-अंकीय सत्यापन कोड',
+  verifyEmailBtn: 'सत्यापित करें और आगे बढ़ें →',
+  resendCodeBtn: 'कोड फिर से भेजें',
+  backToLoginBtn: 'लॉग इन पर वापस जाएँ',
+  codeResentToast: 'नया सत्यापन कोड भेजा गया।',
+  devCodeHint: 'लोकल डेव मोड — आपका सत्यापन कोड:',
 });
 Object.assign(mr, {
   cropsCount: 'पिके', sendEnquiry: 'चौकशी करा', typicalProfile: 'सामान्य नमुना',
@@ -210,6 +226,14 @@ Object.assign(mr, {
   authSyncing: 'कृपया प्रतीक्षा करा…',
   authServerError: 'सर्व्हरशी संपर्क होऊ शकला नाही. कृपया पुन्हा प्रयत्न करा.',
   signedOut: 'तुम्ही लॉग आउट झाले आहात.',
+  verifyTitle: 'तुमचा ईमेल पडताळा',
+  verifyIntro: 'या पत्त्यावर पाठवलेला ६-अंकी कोड भरा:',
+  verificationCodeLabel: '६-अंकी पडताळणी कोड',
+  verifyEmailBtn: 'पडताळा आणि पुढे जा →',
+  resendCodeBtn: 'कोड पुन्हा पाठवा',
+  backToLoginBtn: 'लॉग इनवर परत जा',
+  codeResentToast: 'नवीन पडताळणी कोड पाठवला आहे.',
+  devCodeHint: 'लोकल डेव्ह मोड — तुमचा पडताळणी कोड:',
 });
 
 const dictionaries = { en, hi, mr };

@@ -26,8 +26,17 @@ db.exec(`
     primary_crops TEXT DEFAULT 'Onion, Grapes',
     notifications_on INTEGER DEFAULT 1,
     preferred_language TEXT DEFAULT 'en',
+    email_verified INTEGER DEFAULT 0,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS email_verifications (
+    email TEXT PRIMARY KEY,
+    code_hash TEXT NOT NULL,
+    attempts INTEGER DEFAULT 0,
+    expires_at INTEGER NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
 
   CREATE TABLE IF NOT EXISTS sessions (
@@ -74,6 +83,12 @@ db.exec(`
   );
 `);
 
+// Safe migration for existing Phase 2A databases
+const farmerCols = db.prepare('PRAGMA table_info(farmers)').all().map((col) => col.name);
+if (!farmerCols.includes('email_verified')) {
+  db.exec('ALTER TABLE farmers ADD COLUMN email_verified INTEGER DEFAULT 0');
+}
+
 export function sanitizeFarmer(row) {
   if (!row) return null;
   return {
@@ -87,6 +102,7 @@ export function sanitizeFarmer(row) {
     primaryCrops: row.primary_crops || 'Onion, Grapes',
     notificationsOn: Boolean(row.notifications_on),
     preferredLanguage: row.preferred_language || 'en',
+    emailVerified: Boolean(row.email_verified),
     createdAt: row.created_at,
   };
 }

@@ -91,6 +91,9 @@
 .auth-signup-fields{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .profile-demo-pill.active-account{background:#e7f4e8;color:#1f5b37;border-color:#bfe2c3}
 .profile-demo-pill.active-account i{background:#2e6848}
+.auth-dev-code{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#edf5eb;border:1px solid #c5dfc0;color:#204e37;font-size:12px;font-weight:600;text-align:center}
+.auth-verify-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#auth-verify-code{letter-spacing:4px;font-weight:700;text-align:center;font-size:16px}
 
 /* Native-app feel inside Android WebView */
 html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}

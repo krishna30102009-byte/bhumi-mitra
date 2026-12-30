@@ -30,6 +30,7 @@ async function apiRequest(url, options = {}) {
   if (!response.ok) {
     const err = new Error(data.error || translate('authServerError'));
     err.status = response.status;
+    err.data = data;
     throw err;
   }
   return data;
@@ -125,9 +126,15 @@ function updateProfileDisplay(profile) {
 
 function initAuthModal() {
   const backdrop = document.querySelector('#modal-backdrop');
+  const tabsBar = document.querySelector('#auth-tabs');
   const errorBox = document.querySelector('#auth-error');
+  const verifyErrorBox = document.querySelector('#auth-verify-error');
+  const devCodeBox = document.querySelector('#auth-dev-code');
   const form = document.querySelector('#auth-form');
+  const verifyForm = document.querySelector('#auth-verify-form');
   const submitBtn = document.querySelector('#auth-submit');
+  const verifySubmitBtn = document.querySelector('#auth-verify-submit');
+  let pendingEmail = '';
 
   const showError = (msg) => {
     if (!errorBox) return;
@@ -135,14 +142,37 @@ function initAuthModal() {
     errorBox.hidden = !msg;
   };
 
+  const showVerifyError = (msg) => {
+    if (!verifyErrorBox) return;
+    verifyErrorBox.textContent = msg;
+    verifyErrorBox.hidden = !msg;
+  };
+
+  const showDevCode = (code) => {
+    if (!devCodeBox) return;
+    if (code) {
+      devCodeBox.textContent = `${translate('devCodeHint')} ${code}`;
+      devCodeBox.hidden = false;
+    } else {
+      devCodeBox.hidden = true;
+    }
+  };
+
   const close = () => {
     backdrop.hidden = true;
     document.querySelector('#auth-complete').hidden = true;
+    if (verifyForm) verifyForm.hidden = true;
     form.hidden = false;
+    if (tabsBar) tabsBar.hidden = false;
     showError('');
+    showVerifyError('');
+    showDevCode('');
   };
 
   const setMode = (mode) => {
+    if (tabsBar) tabsBar.hidden = false;
+    if (verifyForm) verifyForm.hidden = true;
+    form.hidden = false;
     document.querySelectorAll('[data-auth-tab]').forEach((tab) => tab.classList.toggle('active', tab.dataset.authTab === mode));
     document.querySelector('#auth-name-field').hidden = mode !== 'signup';
     document.querySelector('#auth-name').required = mode === 'signup';
@@ -152,6 +182,23 @@ function initAuthModal() {
     submitBtn.textContent = `${translate(mode === 'signup' ? 'signUp' : 'login')} →`;
     form.dataset.mode = mode;
     showError('');
+  };
+
+  const openVerifyStep = (email, devCode = '') => {
+    pendingEmail = email;
+    if (tabsBar) tabsBar.hidden = true;
+    form.hidden = true;
+    if (verifyForm) verifyForm.hidden = false;
+    document.querySelector('#auth-title').textContent = translate('verifyTitle');
+    const introEl = document.querySelector('#auth-intro');
+    if (introEl) introEl.textContent = `${translate('verifyIntro')} ${email}`;
+    const codeInput = document.querySelector('#auth-verify-code');
+    if (codeInput) {
+      codeInput.value = '';
+      codeInput.focus();
+    }
+    showVerifyError('');
+    showDevCode(devCode);
   };
 
   document.addEventListener('click', (event) => {
@@ -165,6 +212,49 @@ function initAuthModal() {
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !backdrop.hidden) close(); });
   document.querySelectorAll('[data-auth-tab]').forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.authTab)));
+  document.querySelector('#auth-back-btn')?.addEventListener('click', () => setMode('login'));
+
+  document.querySelector('#auth-resend-btn')?.addEventListener('click', async () => {
+    if (!pendingEmail) return;
+    showVerifyError('');
+    try {
+      const data = await apiRequest('/api/auth/resend-verification', {
+        method: 'POST',
+        body: JSON.stringify({ email: pendingEmail }),
+      });
+      showDevCode(data.devVerificationCode || '');
+      showToast(translate('codeResentToast'));
+    } catch (err) {
+      showVerifyError(err.message || translate('authServerError'));
+    }
+  });
+
+  verifyForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const code = document.querySelector('#auth-verify-code').value.trim();
+    showVerifyError('');
+    verifySubmitBtn.disabled = true;
+    verifySubmitBtn.textContent = translate('authSyncing');
+
+    try {
+      const data = await apiRequest('/api/auth/verify-email', {
+        method: 'POST',
+        body: JSON.stringify({ email: pendingEmail, code }),
+      });
+      setAuthToken(data.token);
+      currentAuthUser = data.farmer;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
+      updateProfileDisplay(data.farmer);
+      verifyForm.hidden = true;
+      document.querySelector('#auth-complete').hidden = false;
+      showToast(translate('authSignedUpToast'));
+    } catch (err) {
+      showVerifyError(err.message || translate('authServerError'));
+    } finally {
+      verifySubmitBtn.disabled = false;
+      verifySubmitBtn.textContent = translate('verifyEmailBtn');
+    }
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -187,14 +277,22 @@ function initAuthModal() {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      if (data.verificationRequired) {
+        openVerifyStep(data.email || email, data.devVerificationCode || '');
+        return;
+      }
       setAuthToken(data.token);
       currentAuthUser = data.farmer;
       localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
       updateProfileDisplay(data.farmer);
       form.hidden = true;
       document.querySelector('#auth-complete').hidden = false;
-      showToast(translate(mode === 'signup' ? 'authSignedUpToast' : 'authSignedInToast'));
+      showToast(translate('authSignedInToast'));
     } catch (err) {
+      if (err.data?.verificationRequired) {
+        openVerifyStep(err.data.email || email, err.data.devVerificationCode || '');
+        return;
+      }
       showError(err.message || translate('authServerError'));
     } finally {
       submitBtn.disabled = false;

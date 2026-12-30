@@ -13,8 +13,17 @@ create table if not exists farmers (
   primary_crops text default 'Onion, Grapes',
   notifications_on boolean default true,
   preferred_language text default 'en',
+  email_verified boolean default false,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
+);
+
+create table if not exists email_verifications (
+  email text primary key,
+  code_hash text not null,
+  attempts integer default 0,
+  expires_at bigint not null,
+  created_at timestamptz default now()
 );
 
 create table if not exists farm_plots (
