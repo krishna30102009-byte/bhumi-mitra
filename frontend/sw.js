@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhumi-mitra-shell-v1';
+const CACHE_NAME = 'bhumi-mitra-shell-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -33,19 +33,18 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/')) {
-    event.respondWith(
-      fetch(request).catch(() => caches.match(request)),
-    );
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
+
+  // Always prefer network when online so UI updates appear immediately; fall back to cache offline.
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request).then((res) => {
-      if (res.ok && url.origin === self.location.origin) {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-      }
-      return res;
-    })),
+    fetch(request)
+      .then((res) => {
+        if (res.ok && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/uploads/')) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(request)),
   );
 });
