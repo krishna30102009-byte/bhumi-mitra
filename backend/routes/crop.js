@@ -83,11 +83,11 @@ router.post('/analyze', optionalAuth, async (request, response) => {
       prompt: `You are an experienced Maharashtra plant pathologist. Carefully inspect this photo of a ${cropType} plant/leaf.
 If the photo is NOT a plant or leaf, or is too blurry to tell, say so honestly in "disease" and set "confidence" to "Low".
 Otherwise, identify the most likely condition (or "Healthy" if no disease is visible).
-Return JSON with exactly these keys:
+Return JSON with these exact English keys (write all string values in the requested language):
 {
   "disease": "short condition name",
-  "confidence": "High | Medium | Low",
-  "severity": "None | Mild | Moderate | Severe",
+  "confidence": "High / Medium / Low (translated to requested language)",
+  "severity": "None / Mild / Moderate / Severe (translated to requested language)",
   "symptoms": "1-2 clear sentences describing only what is visible in the photo",
   "care": ["actionable safe step 1", "actionable safe step 2", "actionable safe step 3"],
   "disclaimer": "1 short sentence reminding the farmer to confirm with a local agricultural officer before spraying"

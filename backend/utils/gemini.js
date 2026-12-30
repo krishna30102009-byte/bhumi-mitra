@@ -37,7 +37,7 @@ export async function callGeminiJson({ prompt, imageMimeType = '', imageBase64 =
   const langLabel = LANGUAGE_NAMES[language] || 'English';
   const parts = [
     {
-      text: `${prompt}\n\nRespond strictly as valid JSON in ${langLabel}. Do not invent measurements that were not provided.`,
+      text: `${prompt}\n\nIMPORTANT: Keep all JSON property keys in English as specified, and write ALL human-readable string values (titles, names, descriptions, advice, tips, disclaimers) strictly in ${langLabel}. Do not invent measurements that were not provided.`,
     },
   ];
 
@@ -51,6 +51,11 @@ export async function callGeminiJson({ prompt, imageMimeType = '', imageBase64 =
   }
 
   const bodyPayload = {
+    systemInstruction: {
+      parts: [{
+        text: `You are Bhumi Mitra's agricultural assistant. Always write every human-readable text value in ${langLabel}. Never mix in English sentences when ${langLabel} is requested.`,
+      }],
+    },
     contents: [{ parts }],
     generationConfig: {
       temperature: 0.2,

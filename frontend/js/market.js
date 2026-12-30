@@ -219,7 +219,8 @@ export function initMarket(showToast) {
         }),
       });
       aiBox.className = 'ai-insight-box';
-      aiBox.innerHTML = `<strong>${translate('aiBadge')} · ${data.direction.toUpperCase()} (${data.percentChange >= 0 ? '+' : ''}${data.percentChange}%)</strong><p>${data.analysis} ${data.sellingTip}</p><small>${data.disclaimer}</small>`;
+      const dirKey = data.direction === 'increasing' ? 'trendIncreasing' : data.direction === 'decreasing' ? 'trendDecreasing' : 'trendStable';
+      aiBox.innerHTML = `<strong>${translate('aiBadge')} · ${translate(dirKey)} (${data.percentChange >= 0 ? '+' : ''}${data.percentChange}%)</strong><p>${data.analysis} ${data.sellingTip}</p><small>${data.disclaimer}</small>`;
       aiBox.hidden = false;
     } catch (err) {
       aiBox.className = 'ai-insight-box ai-insight-warn';
