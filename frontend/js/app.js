@@ -5,6 +5,7 @@ import { initMarket } from './market.js';
 import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
 import { apiRequest, getAuthToken, setAuthToken } from './api.js';
+import { renderNotificationPanel, requestMobileAlertPermission, sendMobileNotification } from './notifications.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
 let toastTimer;
@@ -377,7 +378,7 @@ function initProfile(authModal) {
     showToast(translate('signedOut'));
     authModal.openModal('login');
   });
-  document.querySelector('#notification-toggle').addEventListener('click', (event) => {
+  document.querySelector('#notification-toggle').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const isOn = button.classList.toggle('on');
     button.setAttribute('aria-checked', String(isOn));
@@ -385,7 +386,26 @@ function initProfile(authModal) {
       const current = getProfile();
       localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...current, notificationsOn: isOn }));
     } catch { /* ignore */ }
-    showToast(isOn ? translate('notificationsTitle') : translate('markReadDone'));
+    if (isOn) {
+      const granted = await requestMobileAlertPermission();
+      showToast(granted ? translate('mobileAlertsEnabled') : translate('mobileAlertsBlocked'), granted ? '' : 'error');
+    } else {
+      showToast(translate('markReadDone'));
+    }
+  });
+  document.querySelector('#test-mobile-alert')?.addEventListener('click', async () => {
+    const granted = await requestMobileAlertPermission();
+    if (!granted) {
+      showToast(translate('mobileAlertsBlocked'), 'error');
+      return;
+    }
+    const sent = await sendMobileNotification({
+      title: '🌱 Bhumi Mitra',
+      body: translate('testAlertBody'),
+      tag: `test-${Date.now()}`,
+      force: true,
+    });
+    showToast(sent ? translate('testAlertSent') : translate('mobileAlertsBlocked'), sent ? '' : 'error');
   });
   document.querySelector('#reset-demo-btn')?.addEventListener('click', () => {
     try {
@@ -401,6 +421,7 @@ function initProfile(authModal) {
 function initHeader(showToast) {
   const button = document.querySelector('#notification-button');
   const panel = document.querySelector('#notification-panel');
+  renderNotificationPanel();
   button.addEventListener('click', (event) => {
     event.stopPropagation();
     panel.hidden = !panel.hidden;

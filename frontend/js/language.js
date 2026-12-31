@@ -334,6 +334,11 @@ Object.assign(en, {
   resetDemoData: 'Reset local cache',
   demoDataReset: 'Local cache cleared. Reloading…',
   statusSent: 'SENT',
+  testMobileAlert: 'Test mobile alert',
+  mobileAlertsEnabled: 'Live mobile alerts enabled.',
+  mobileAlertsBlocked: 'Please allow notifications in your browser or Android app settings.',
+  testAlertBody: 'Live weather and Maharashtra mandi alerts are active on your device.',
+  testAlertSent: 'Test notification sent to your device!',
 });
 
 Object.assign(hi, {
@@ -371,6 +376,11 @@ Object.assign(hi, {
   resetDemoData: 'लोकल कैश साफ़ करें',
   demoDataReset: 'लोकल कैश साफ़ हुआ। रीलोड हो रहा है…',
   statusSent: 'भेजा गया',
+  testMobileAlert: 'मोबाइल अलर्ट टेस्ट करें',
+  mobileAlertsEnabled: 'लाइव मोबाइल अलर्ट चालू हो गए।',
+  mobileAlertsBlocked: 'कृपया ब्राउज़र या Android ऐप सेटिंग में नोटिफ़िकेशन की अनुमति दें।',
+  testAlertBody: 'आपके मोबाइल पर लाइव मौसम और मंडी भाव अलर्ट चालू हैं।',
+  testAlertSent: 'टेस्ट नोटिफ़िकेशन आपके मोबाइल पर भेजा गया!',
 });
 
 Object.assign(mr, {
@@ -408,6 +418,11 @@ Object.assign(mr, {
   resetDemoData: 'लोकल कॅश साफ करा',
   demoDataReset: 'लोकल कॅश साफ झाला. पुन्हा लोड होत आहे…',
   statusSent: 'पाठवले',
+  testMobileAlert: 'मोबाईल अलर्ट तपासा',
+  mobileAlertsEnabled: 'थेट मोबाईल अलर्ट सुरू झाले.',
+  mobileAlertsBlocked: 'कृपया ब्राउझर किंवा Android अॅप सेटिंग्जमध्ये सूचनांना परवानगी द्या.',
+  testAlertBody: 'तुमच्या मोबाईलवर थेट हवामान आणि बाजारभाव अलर्ट सुरू आहेत.',
+  testAlertSent: 'चाचणी सूचना तुमच्या मोबाईलवर पाठवली आहे!',
 });
 
 const dictionaries = { en, hi, mr };

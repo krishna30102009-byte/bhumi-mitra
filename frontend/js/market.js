@@ -1,6 +1,7 @@
 import { demoMarkets, demoBuyers } from './data.js';
 import { getLanguage, translate, translateIn } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
+import { pushLiveAlert } from './notifications.js';
 
 const icons = {
   onion: 'onion', grapes: 'grape', tomato: 'tomato', wheat: 'wheat', cotton: 'cotton', soybean: 'soy',
@@ -137,6 +138,18 @@ async function loadLiveMarkets() {
       marketUpdatedAt = data.updatedAt || '';
       updateMandiDropdown();
       renderMarkets();
+      const topMover = [...marketRows].sort((a, b) => Math.abs(parseFloat(b.change)) - Math.abs(parseFloat(a.change)))[0];
+      if (topMover) {
+        const pct = Math.abs(parseFloat(topMover.change) || 0);
+        pushLiveAlert({
+          id: `market-${topMover.key}-${marketUpdatedAt || 'live'}`,
+          kind: 'market',
+          icon: '₹',
+          title: `${translate(topMover.key)} (${topMover.market}): ₹${topMover.modal.toLocaleString('en-IN')}`,
+          body: `${translate('trend')}: ${topMover.change}`,
+          notifyMobile: pct >= 5,
+        });
+      }
     }
   } catch { /* keep fallback */ }
 }

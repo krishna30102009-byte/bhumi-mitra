@@ -101,6 +101,7 @@
 .ai-insight-box small{display:block;font-size:11px;color:var(--muted)}
 .ai-insight-warn{background:#fff6eb;border-color:#f2d2a9}
 .ai-insight-warn strong{color:#9a5412}
+.notif-controls{display:flex;align-items:center;gap:10px}
 
 /* Native-app feel inside Android WebView */
 html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}

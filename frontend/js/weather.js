@@ -1,5 +1,6 @@
 import { districtWeather } from './data.js';
 import { translate } from './language.js';
+import { pushLiveAlert } from './notifications.js';
 
 const dayKeys = ['dayToday', 'dayTue', 'dayWed', 'dayThu', 'dayFri', 'daySat', 'daySun'];
 const liveWeatherByDistrict = { ...districtWeather };
@@ -111,6 +112,27 @@ export function initWeather(showToast) {
       if (payload?.weather) {
         liveWeatherByDistrict[key] = payload.weather;
         applyWeatherUI(payload.weather, payload.source);
+        const w = payload.weather;
+        const city = translate(w.locationKey).split(',')[0];
+        if (w.rainChance >= 40) {
+          pushLiveAlert({
+            id: `weather-rain-${key}`,
+            kind: 'weather',
+            icon: '☂',
+            title: `${city}: ${translate(w.alertTitleKey)}`,
+            body: `${w.rainChance}% rain chance · ${w.temp}°C`,
+            notifyMobile: true,
+          });
+        } else {
+          pushLiveAlert({
+            id: `weather-info-${key}`,
+            kind: 'weather',
+            icon: w.icon || '☀',
+            title: `${city}: ${w.temp}°C · ${translate(w.conditionKey)}`,
+            body: `${translate('humidity')}: ${w.humidity}% · ${translate('windSpeed')}: ${w.windSpeed} km/h`,
+            notifyMobile: false,
+          });
+        }
       }
     } catch { /* keep fallback */ }
   };
