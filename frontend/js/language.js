@@ -339,6 +339,14 @@ Object.assign(en, {
   mobileAlertsBlocked: 'Please allow notifications in your browser or Android app settings.',
   testAlertBody: 'Live weather and Maharashtra mandi alerts are active on your device.',
   testAlertSent: 'Test notification sent to your device!',
+  appUpdatesTitle: 'App updates',
+  appUpdatesHint: 'Check for the latest Bhumi Mitra features and fixes.',
+  checkForUpdates: 'Check for updates',
+  updateNow: 'Update now',
+  upToDateMsg: 'Your app is up to date',
+  updateAvailableMsg: 'New update available!',
+  updatingApp: 'Updating…',
+  updateAppliedReload: 'Update applied! Reloading app…',
 });
 
 Object.assign(hi, {
@@ -381,6 +389,14 @@ Object.assign(hi, {
   mobileAlertsBlocked: 'कृपया ब्राउज़र या Android ऐप सेटिंग में नोटिफ़िकेशन की अनुमति दें।',
   testAlertBody: 'आपके मोबाइल पर लाइव मौसम और मंडी भाव अलर्ट चालू हैं।',
   testAlertSent: 'टेस्ट नोटिफ़िकेशन आपके मोबाइल पर भेजा गया!',
+  appUpdatesTitle: 'ऐप अपडेट',
+  appUpdatesHint: 'Bhumi Mitra के नए फ़ीचर और सुधार जाँचें।',
+  checkForUpdates: 'अपडेट जाँचें',
+  updateNow: 'अभी अपडेट करें',
+  upToDateMsg: 'आपका ऐप अप-टू-डेट है',
+  updateAvailableMsg: 'नया अपडेट उपलब्ध है!',
+  updatingApp: 'अपडेट हो रहा है…',
+  updateAppliedReload: 'अपडेट पूरा हुआ! ऐप रीलोड हो रहा है…',
 });
 
 Object.assign(mr, {
@@ -423,6 +439,14 @@ Object.assign(mr, {
   mobileAlertsBlocked: 'कृपया ब्राउझर किंवा Android अॅप सेटिंग्जमध्ये सूचनांना परवानगी द्या.',
   testAlertBody: 'तुमच्या मोबाईलवर थेट हवामान आणि बाजारभाव अलर्ट सुरू आहेत.',
   testAlertSent: 'चाचणी सूचना तुमच्या मोबाईलवर पाठवली आहे!',
+  appUpdatesTitle: 'अॅप अपडेट्स',
+  appUpdatesHint: 'Bhumi Mitra ची नवीन वैशिष्ट्ये आणि सुधारणा तपासा.',
+  checkForUpdates: 'अपडेट तपासा',
+  updateNow: 'आता अपडेट करा',
+  upToDateMsg: 'तुमचे अॅप अद्ययावत आहे',
+  updateAvailableMsg: 'नवीन अपडेट उपलब्ध आहे!',
+  updatingApp: 'अपडेट होत आहे…',
+  updateAppliedReload: 'अपडेट पूर्ण झाले! अॅप पुन्हा लोड होत आहे…',
 });
 
 const dictionaries = { en, hi, mr };

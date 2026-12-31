@@ -30,6 +30,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('push', (event) => {
   let data = { title: '🌱 Bhumi Mitra', body: 'Open Bhumi Mitra for your latest farm update.', url: './#dashboard' };
   try {

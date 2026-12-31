@@ -71,8 +71,15 @@ async function buildLiveAlertPayload(district = 'Nashik, Maharashtra') {
     title: `🌱 Bhumi Mitra · ${city} (${temp}°C, ${rainChance}% rain)`,
     body: `Humidity ${humidity}%, Wind ${windSpeed} km/h · ${sprayNote}. Top Mandi: ${marketLine}.`,
     url: '/#dashboard',
+    meta: { city, temp, humidity, windSpeed, rainChance, marketLine },
   };
 }
+
+router.get('/live', async (request, response) => {
+  const district = String(request.query?.district || 'Nashik, Maharashtra').trim();
+  const payload = await buildLiveAlertPayload(district);
+  return response.json({ payload });
+});
 
 router.get('/vapid-public-key', (_request, response) => {
   return response.json({ publicKey: vapidKeys.publicKey });
@@ -117,5 +124,31 @@ router.post('/send-live', optionalAuth, async (request, response) => {
 
   return response.json({ ok: true, pushed, payload });
 });
+
+export function startNotificationScheduler(intervalMs = 30 * 60 * 1000) {
+  const timer = setInterval(async () => {
+    const subs = db.prepare('SELECT endpoint, district, keys_json FROM push_subscriptions').all();
+    if (!subs.length) return;
+
+    const byDistrict = new Map();
+    for (const row of subs) {
+      const district = row.district || 'Nashik, Maharashtra';
+      if (!byDistrict.has(district)) {
+        byDistrict.set(district, await buildLiveAlertPayload(district));
+      }
+      const payload = byDistrict.get(district);
+      try {
+        await webpush.sendNotification({ endpoint: row.endpoint, keys: JSON.parse(row.keys_json) }, JSON.stringify(payload));
+      } catch (err) {
+        if (err?.statusCode === 404 || err?.statusCode === 410) {
+          db.prepare('DELETE FROM push_subscriptions WHERE endpoint = ?').run(row.endpoint);
+        }
+      }
+    }
+  }, intervalMs);
+
+  timer.unref();
+  return timer;
+}
 
 export default router;

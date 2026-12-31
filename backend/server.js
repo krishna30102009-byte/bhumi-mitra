@@ -8,7 +8,8 @@ import soilRouter from './routes/soil.js';
 import cropRouter from './routes/crop.js';
 import marketRouter from './routes/market.js';
 import weatherRouter from './routes/weather.js';
-import notificationsRouter from './routes/notifications.js';
+import notificationsRouter, { startNotificationScheduler } from './routes/notifications.js';
+import updatesRouter from './routes/updates.js';
 
 const currentFile = fileURLToPath(import.meta.url);
 const currentDirectory = path.dirname(currentFile);
@@ -44,6 +45,7 @@ app.use('/api/crop', cropRouter);
 app.use('/api/market', marketRouter);
 app.use('/api/weather', weatherRouter);
 app.use('/api/notifications', notificationsRouter);
+app.use('/api/updates', updatesRouter);
 app.use(express.static(frontendDirectory));
 app.get('*', (_request, response) => response.sendFile(path.join(frontendDirectory, 'index.html')));
 
@@ -53,5 +55,6 @@ if (isDirectRun) {
   app.listen(port, () => {
     console.log(`Bhumi Mitra is available at http://localhost:${port}`);
     console.log('Phase 2A active: SQLite database and farmer auth endpoints are enabled.');
+    startNotificationScheduler();
   });
 }

@@ -88,6 +88,25 @@ export async function subscribeWebPush() {
   return true;
 }
 
+export async function loadInitialLiveAlert() {
+  const district = document.querySelector('#weather-location')?.value || 'Nashik, Maharashtra';
+  try {
+    const res = await fetch(`/api/notifications/live?district=${encodeURIComponent(district)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.payload) {
+      pushLiveAlert({
+        id: `server-live-${district}`,
+        kind: 'weather',
+        icon: '🌱',
+        title: data.payload.title,
+        body: data.payload.body,
+        notifyMobile: false,
+      });
+    }
+  } catch { /* offline */ }
+}
+
 export async function triggerServerLiveNotification() {
   const district = document.querySelector('#weather-location')?.value || 'Nashik, Maharashtra';
   await subscribeWebPush().catch(() => false);

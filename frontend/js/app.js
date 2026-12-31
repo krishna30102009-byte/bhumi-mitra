@@ -5,7 +5,7 @@ import { initMarket } from './market.js';
 import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
 import { apiRequest, getAuthToken, setAuthToken } from './api.js';
-import { renderNotificationPanel, requestMobileAlertPermission, triggerServerLiveNotification } from './notifications.js';
+import { renderNotificationPanel, loadInitialLiveAlert, requestMobileAlertPermission, triggerServerLiveNotification } from './notifications.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
 let toastTimer;
@@ -413,10 +413,76 @@ function initProfile(authModal) {
   });
 }
 
+function initAppUpdates(showToast) {
+  const statusEl = document.querySelector('#app-version-status');
+  const checkBtn = document.querySelector('#check-update-btn');
+  const applyBtn = document.querySelector('#apply-update-btn');
+  if (!checkBtn || !applyBtn) return;
+
+  let swUpdateWaiting = false;
+
+  const checkUpdates = async (quiet = false) => {
+    checkBtn.disabled = true;
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update().catch(() => {});
+          if (reg.waiting) swUpdateWaiting = true;
+        }
+      }
+
+      const data = await apiRequest('/api/updates/check');
+      const hasUpdate = Boolean(data.updateAvailable || swUpdateWaiting);
+      if (statusEl) {
+        statusEl.textContent = hasUpdate
+          ? `${translate('updateAvailableMsg')} (${data.latestCommit}: ${data.latestMessage || ''})`
+          : `${translate('upToDateMsg')} (v${data.currentVersion} · ${data.currentCommit})`;
+      }
+      applyBtn.hidden = !hasUpdate;
+      if (!quiet) {
+        showToast(translate(hasUpdate ? 'updateAvailableMsg' : 'upToDateMsg'));
+      } else if (hasUpdate) {
+        showToast(translate('updateAvailableMsg'));
+      }
+    } catch (err) {
+      if (!quiet) showToast(err.message || translate('authServerError'), 'error');
+    } finally {
+      checkBtn.disabled = false;
+    }
+  };
+
+  checkBtn.addEventListener('click', () => checkUpdates(false));
+  applyBtn.addEventListener('click', async () => {
+    applyBtn.disabled = true;
+    applyBtn.textContent = translate('updatingApp');
+    try {
+      await apiRequest('/api/updates/apply', { method: 'POST' }).catch(() => null);
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      showToast(translate('updateAppliedReload'));
+      window.setTimeout(() => window.location.reload(), 900);
+    } catch (err) {
+      applyBtn.disabled = false;
+      applyBtn.textContent = translate('updateNow');
+      showToast(err.message || translate('authServerError'), 'error');
+    }
+  });
+
+  checkUpdates(true);
+}
+
 function initHeader(showToast) {
   const button = document.querySelector('#notification-button');
   const panel = document.querySelector('#notification-panel');
   renderNotificationPanel();
+  loadInitialLiveAlert();
   button.addEventListener('click', (event) => {
     event.stopPropagation();
     panel.hidden = !panel.hidden;
@@ -536,6 +602,7 @@ onAuthChange = () => {
 const authModal = initAuthModal();
 initProfile(authModal);
 initHeader(showToast);
+initAppUpdates(showToast);
 initSearch(navigation, market);
 initLanguage(navigation, weather, market, cropHealth, soil);
 
