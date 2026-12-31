@@ -6,7 +6,8 @@
   "description": "Bhumi Mitra farmer assistance frontend prototype with an Express scaffold.",
   "scripts": {
     "start": "node --env-file-if-exists=.env backend/server.js",
-    "dev": "node --env-file-if-exists=.env --watch backend/server.js"
+    "dev": "node --env-file-if-exists=.env --watch backend/server.js",
+    "test": "node --test tests/app.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
