@@ -42,7 +42,7 @@ export function renderForecast() {
 export function initWeather(showToast) {
   const selector = document.querySelector('#weather-location');
 
-  const applyWeatherUI = (data, source = 'demo') => {
+  const applyWeatherUI = (data, source = 'demo', fetchedAt = '', coords = null) => {
     const shown = translate(data.locationKey);
     const shortCity = shown.split(',')[0];
 
@@ -89,15 +89,21 @@ export function initWeather(showToast) {
     setText('#w-alert-sub', translate(data.alertSubKey));
     setText('#dash-alert-sub', translate(data.alertSubKey));
 
-    const tagText = source === 'open-meteo-live' ? 'LIVE WEATHER' : translate('demoData');
+    const tagText = source === 'open-meteo-live' ? 'LIVE OPEN-METEO' : translate('demoData');
     document.querySelectorAll('#view-dashboard .hero-kicker .demo-tag, #view-weather .current-weather-card .demo-tag').forEach((tag) => {
       tag.textContent = tagText;
     });
+    const metaEl = document.querySelector('#weather-live-meta');
+    if (metaEl && source === 'open-meteo-live' && fetchedAt) {
+      const timeStr = new Date(fetchedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const coordStr = coords ? ` (${coords.lat}, ${coords.lon})` : '';
+      metaEl.textContent = `Open-Meteo live${coordStr} · ${timeStr}`;
+    }
 
     renderForecast();
   };
 
-  const updateLocation = async (coords = null) => {
+  const updateLocation = async (coords = null, forceRefresh = false) => {
     const { key, data } = getActiveDistrict();
     applyWeatherUI(data, 'demo');
     try {
@@ -106,12 +112,13 @@ export function initWeather(showToast) {
         params.set('lat', String(coords.latitude));
         params.set('lon', String(coords.longitude));
       }
+      if (forceRefresh) params.set('refresh', '1');
       const res = await fetch(`/api/weather?${params.toString()}`);
       if (!res.ok) return;
       const payload = await res.json();
       if (payload?.weather) {
         liveWeatherByDistrict[key] = payload.weather;
-        applyWeatherUI(payload.weather, payload.source);
+        applyWeatherUI(payload.weather, payload.source, payload.fetchedAt, payload.coords);
         const w = payload.weather;
         const city = translate(w.locationKey).split(',')[0];
         if (w.rainChance >= 40) {
@@ -138,6 +145,13 @@ export function initWeather(showToast) {
   };
 
   selector.addEventListener('change', () => updateLocation());
+  document.querySelector('#weather-refresh-btn')?.addEventListener('click', async () => {
+    const btn = document.querySelector('#weather-refresh-btn');
+    if (btn) btn.disabled = true;
+    await updateLocation(null, true);
+    if (btn) btn.disabled = false;
+    showToast(translate('liveRefreshed'));
+  });
   document.querySelector('#geo-button').addEventListener('click', () => {
     const button = document.querySelector('#geo-button');
     if (!navigator.geolocation) {

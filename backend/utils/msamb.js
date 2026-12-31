@@ -133,9 +133,9 @@ async function fetchOneMsambCrop(meta) {
   };
 }
 
-export async function fetchLiveMsambPrices() {
-  if (cachedMsamb.data && cachedMsamb.expiresAt > Date.now()) {
-    return { prices: cachedMsamb.data, updatedAt: cachedMsamb.updatedAt, cached: true };
+export async function fetchLiveMsambPrices(forceRefresh = false) {
+  if (!forceRefresh && cachedMsamb.data && cachedMsamb.expiresAt > Date.now()) {
+    return { prices: cachedMsamb.data, updatedAt: cachedMsamb.updatedAt, fetchedAt: cachedMsamb.fetchedAt, cached: true };
   }
 
   const settled = await Promise.allSettled(MSAMB_CROPS.map((meta) => fetchOneMsambCrop(meta)));
@@ -146,6 +146,7 @@ export async function fetchLiveMsambPrices() {
   if (!prices.length) return null;
 
   const updatedAt = prices[0].recordedDate || new Date().toLocaleDateString('en-IN');
-  cachedMsamb = { data: prices, updatedAt, expiresAt: Date.now() + MSAMB_TTL_MS };
-  return { prices, updatedAt, cached: false };
+  const fetchedAt = new Date().toISOString();
+  cachedMsamb = { data: prices, updatedAt, fetchedAt, expiresAt: Date.now() + MSAMB_TTL_MS };
+  return { prices, updatedAt, fetchedAt, cached: false };
 }

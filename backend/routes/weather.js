@@ -80,10 +80,11 @@ router.get('/', async (request, response) => {
   const baseTemplate = districtWeather[resolvedDistrict];
   const lat = request.query?.lat ? Number(request.query.lat) : baseTemplate.coords.lat;
   const lon = request.query?.lon ? Number(request.query.lon) : baseTemplate.coords.lon;
+  const forceRefresh = request.query?.refresh === '1';
   const cacheKey = `${resolvedDistrict}:${lat.toFixed(2)},${lon.toFixed(2)}`;
 
   const cached = weatherCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) {
+  if (!forceRefresh && cached && cached.expiresAt > Date.now()) {
     return response.json({ ...cached.payload, cached: true });
   }
 
@@ -91,6 +92,8 @@ router.get('/', async (request, response) => {
     const liveWeather = await fetchOpenMeteo(lat, lon, baseTemplate);
     const payload = {
       district: resolvedDistrict,
+      coords: { lat: Number(lat.toFixed(4)), lon: Number(lon.toFixed(4)) },
+      fetchedAt: new Date().toISOString(),
       weather: liveWeather,
       source: 'open-meteo-live',
       cached: false,
@@ -100,6 +103,7 @@ router.get('/', async (request, response) => {
   } catch {
     const payload = {
       district: resolvedDistrict,
+      fetchedAt: new Date().toISOString(),
       weather: baseTemplate,
       source: 'demo-fallback',
       cached: false,

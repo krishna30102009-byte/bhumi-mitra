@@ -12,6 +12,7 @@ const currency = (value) => `₹${value.toLocaleString('en-IN')}`;
 let marketRows = [...demoMarkets];
 let marketSource = 'demo-reference';
 let marketUpdatedAt = '';
+let marketFetchedAt = '';
 let activeCropKey = 'onion';
 let serverEnquiries = null;
 
@@ -112,7 +113,8 @@ export function renderMarkets() {
     sourceTag.textContent = marketSource === 'msamb-live' ? 'LIVE MSAMB' : marketSource === 'agmarknet-live' ? 'LIVE AGMARKNET' : 'SAMPLE PRICES';
   }
   if (hintEl && marketUpdatedAt) {
-    hintEl.textContent = `₹ / quintal · MSAMB APMC (${marketUpdatedAt})`;
+    const timeStr = marketFetchedAt ? ` · Checked ${new Date(marketFetchedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : '';
+    hintEl.textContent = `₹ / quintal · MSAMB APMC (${marketUpdatedAt})${timeStr}`;
   }
   updateTrendChart(activeCropKey);
 }
@@ -127,15 +129,17 @@ function updateMandiDropdown() {
   if ([...select.options].some((o) => o.value === current)) select.value = current;
 }
 
-async function loadLiveMarkets() {
+async function loadLiveMarkets(forceRefresh = false) {
   try {
-    const res = await fetch('/api/market/prices');
+    const url = forceRefresh ? '/api/market/prices?refresh=1' : '/api/market/prices';
+    const res = await fetch(url);
     if (!res.ok) return;
     const data = await res.json();
     if (Array.isArray(data.prices) && data.prices.length) {
       marketRows = data.prices;
       marketSource = data.source || 'demo-reference';
       marketUpdatedAt = data.updatedAt || '';
+      marketFetchedAt = data.fetchedAt || '';
       updateMandiDropdown();
       renderMarkets();
       const topMover = [...marketRows].sort((a, b) => Math.abs(parseFloat(b.change)) - Math.abs(parseFloat(a.change)))[0];
@@ -286,6 +290,13 @@ export function initMarket(showToast) {
   renderBuyers();
   renderEnquiries();
   loadLiveMarkets();
+  document.querySelector('#market-refresh-btn')?.addEventListener('click', async () => {
+    const btn = document.querySelector('#market-refresh-btn');
+    if (btn) btn.disabled = true;
+    await loadLiveMarkets(true);
+    if (btn) btn.disabled = false;
+    showToast(translate('liveRefreshed'));
+  });
   const modal = createEnquiryModal(showToast);
   document.querySelector('#buyer-grid').addEventListener('click', (event) => {
     const button = event.target.closest('[data-enquiry]');

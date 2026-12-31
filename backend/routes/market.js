@@ -50,17 +50,20 @@ router.get('/prices', async (request, response) => {
   const category = String(request.query?.category || 'all').trim();
   const market = String(request.query?.market || 'all').trim();
   const q = String(request.query?.q || '').trim().toLowerCase();
+  const forceRefresh = request.query?.refresh === '1';
 
   let sourceList = demoMarkets;
   let source = 'demo-reference';
   let updatedAt = '';
+  let fetchedAt = new Date().toISOString();
 
   try {
-    const msamb = await fetchLiveMsambPrices();
+    const msamb = await fetchLiveMsambPrices(forceRefresh);
     if (msamb?.prices?.length) {
       sourceList = msamb.prices;
       source = 'msamb-live';
       updatedAt = msamb.updatedAt;
+      fetchedAt = msamb.fetchedAt || fetchedAt;
     } else {
       const live = await fetchLiveMandiPrices();
       if (live?.length) {
@@ -77,7 +80,7 @@ router.get('/prices', async (request, response) => {
     return matchCategory && matchMarket && matchQuery;
   });
 
-  return response.json({ prices: items, source, updatedAt });
+  return response.json({ prices: items, source, updatedAt, fetchedAt });
 });
 
 router.get('/buyers', (_request, response) => {

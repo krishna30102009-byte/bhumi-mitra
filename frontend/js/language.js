@@ -347,6 +347,8 @@ Object.assign(en, {
   updateAvailableMsg: 'New update available!',
   updatingApp: 'Updating…',
   updateAppliedReload: 'Update applied! Reloading app…',
+  refreshLive: 'Refresh live',
+  liveRefreshed: 'Live data refreshed.',
 });
 
 Object.assign(hi, {
@@ -397,6 +399,8 @@ Object.assign(hi, {
   updateAvailableMsg: 'नया अपडेट उपलब्ध है!',
   updatingApp: 'अपडेट हो रहा है…',
   updateAppliedReload: 'अपडेट पूरा हुआ! ऐप रीलोड हो रहा है…',
+  refreshLive: 'लाइव रीफ़्रेश करें',
+  liveRefreshed: 'लाइव जानकारी अपडेट हुई।',
 });
 
 Object.assign(mr, {
@@ -447,6 +451,8 @@ Object.assign(mr, {
   updateAvailableMsg: 'नवीन अपडेट उपलब्ध आहे!',
   updatingApp: 'अपडेट होत आहे…',
   updateAppliedReload: 'अपडेट पूर्ण झाले! अॅप पुन्हा लोड होत आहे…',
+  refreshLive: 'थेट रीफ्रेश करा',
+  liveRefreshed: 'थेट माहिती अद्ययावत झाली.',
 });
 
 const dictionaries = { en, hi, mr };
