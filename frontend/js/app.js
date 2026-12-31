@@ -6,6 +6,7 @@ import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
 import { apiRequest, apiUrl, getAuthToken, setAuthToken } from './api.js';
 import { renderNotificationPanel, loadInitialLiveAlert, requestMobileAlertPermission, triggerServerLiveNotification } from './notifications.js';
+import { speakText, startVoiceCapture } from './voice.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
 let toastTimer;
@@ -526,26 +527,71 @@ function initHeader(showToast) {
 
 function initSearch(navigation, market) {
   const search = document.querySelector('#global-search');
+  const voiceBtn = document.querySelector('#global-voice-btn');
   const routeWords = [
-    ['weather', 'weather'], ['forecast', 'weather'], ['मौसम', 'weather'], ['हवामान', 'weather'],
-    ['crop', 'crop'], ['फसल', 'crop'], ['पीक', 'crop'], ['disease', 'crop'],
-    ['market', 'market'], ['price', 'market'], ['onion', 'market'], ['grape', 'market'], ['tomato', 'market'], ['wheat', 'market'], ['cotton', 'market'], ['soybean', 'market'], ['बाज़ार', 'market'], ['बाजार', 'market'], ['बाजारभाव', 'market'],
-    ['soil', 'soil'], ['मिट्टी', 'soil'], ['माती', 'soil'], ['profile', 'profile'], ['प्रोफ़ाइल', 'profile'],
+    ['dashboard', 'dashboard'], ['overview', 'dashboard'], ['home', 'dashboard'], ['डैशबोर्ड', 'dashboard'], ['आढावा', 'dashboard'],
+    ['weather', 'weather'], ['forecast', 'weather'], ['rain', 'weather'], ['मौसम', 'weather'], ['हवामान', 'weather'], ['पाऊस', 'weather'],
+    ['crop', 'crop'], ['फसल', 'crop'], ['पीक', 'crop'], ['disease', 'crop'], ['leaf', 'crop'], ['रोग', 'crop'],
+    ['market', 'market'], ['price', 'market'], ['mandi', 'market'], ['onion', 'market'], ['grape', 'market'], ['tomato', 'market'],
+    ['wheat', 'market'], ['cotton', 'market'], ['soybean', 'market'], ['pomegranate', 'market'], ['tur', 'market'],
+    ['banana', 'market'], ['chilli', 'market'], ['potato', 'market'],
+    ['बाज़ार', 'market'], ['बाजार', 'market'], ['बाजारभाव', 'market'], ['मंडी', 'market'],
+    ['प्याज़', 'market'], ['कांदा', 'market'], ['अंगूर', 'market'], ['द्राक्ष', 'market'], ['टमाटर', 'market'], ['टोमॅटो', 'market'],
+    ['गेहूँ', 'market'], ['गहू', 'market'], ['कपास', 'market'], ['कापूस', 'market'], ['सोयाबीन', 'market'],
+    ['अनार', 'market'], ['डाळिंब', 'market'], ['तूर', 'market'], ['केला', 'market'], ['केळी', 'market'], ['मिर्च', 'market'], ['मिरची', 'market'], ['आलू', 'market'], ['बटाटा', 'market'],
+    ['soil', 'soil'], ['मिट्टी', 'soil'], ['माती', 'soil'],
+    ['profile', 'profile'], ['account', 'profile'], ['settings', 'profile'], ['प्रोफ़ाइल', 'profile'], ['प्रोफाइल', 'profile'],
   ];
-  search.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || !search.value.trim()) return;
-    const value = search.value.trim().toLocaleLowerCase();
+  const nonCropMarketWords = ['market', 'price', 'mandi', 'बाज़ार', 'बाजार', 'बाजारभाव', 'मंडी'];
+
+  const runSearchQuery = (rawText, spoken = false) => {
+    const cleaned = String(rawText || '').trim();
+    if (!cleaned) return;
+    const value = cleaned.toLocaleLowerCase();
     const match = routeWords.find(([word]) => value.includes(word));
     if (!match) {
+      search.value = cleaned;
       showToast(translate('searchNothing'));
       return;
     }
     navigation.navigate(match[1]);
-    if (match[1] === 'market' && !['market', 'price', 'बाज़ार', 'बाजार', 'बाजारभाव'].some((word) => value.includes(word))) {
-      document.querySelector('#crop-search').value = search.value;
+    if (match[1] === 'market' && !nonCropMarketWords.some((word) => value.includes(word))) {
+      document.querySelector('#crop-search').value = cleaned;
       market.refresh();
     }
+    if (spoken) {
+      showToast(`${translate('voiceHeard')} ${cleaned}`);
+      speakText(cleaned);
+    }
     search.value = '';
+  };
+
+  search.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || !search.value.trim()) return;
+    runSearchQuery(search.value, false);
+  });
+
+  voiceBtn?.addEventListener('click', () => {
+    startVoiceCapture({
+      button: voiceBtn,
+      showToast,
+      onResult: (transcript) => runSearchQuery(transcript, true),
+    });
+  });
+
+  document.querySelector('#market-voice-btn')?.addEventListener('click', (event) => {
+    startVoiceCapture({
+      button: event.currentTarget,
+      showToast,
+      onResult: (transcript) => {
+        const cropInput = document.querySelector('#crop-search');
+        if (cropInput) {
+          cropInput.value = transcript;
+          market.refresh();
+          showToast(`${translate('voiceHeard')} ${transcript}`);
+        }
+      },
+    });
   });
   search.closest('.search-box').addEventListener('click', () => {
     if (window.matchMedia('(max-width: 580px)').matches) {

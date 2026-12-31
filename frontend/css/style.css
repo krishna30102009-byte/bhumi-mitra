@@ -102,6 +102,16 @@
 .ai-insight-warn{background:#fff6eb;border-color:#f2d2a9}
 .ai-insight-warn strong{color:#9a5412}
 .notif-controls{display:flex;align-items:center;gap:10px}
+.search-wrap,.market-search-wrap{display:flex;align-items:center;gap:6px}
+.market-search-wrap{flex:1}
+.market-search-wrap .market-search{flex:1}
+.voice-button{width:36px;height:36px;flex:0 0 auto;border-radius:10px;font-size:15px;transition:background-color .2s,transform .2s,border-color .2s}
+.voice-button.listening{background:var(--green);color:#fff;border-color:var(--green);animation:voicePulse 1s infinite}
+@keyframes voicePulse{
+  0%{box-shadow:0 0 0 0 rgba(46,104,72,.45)}
+  70%{box-shadow:0 0 0 10px rgba(46,104,72,0)}
+  100%{box-shadow:0 0 0 0 rgba(46,104,72,0)}
+}
 
 /* Native-app feel inside Android WebView */
 html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}

@@ -349,6 +349,11 @@ Object.assign(en, {
   updateAppliedReload: 'Update applied! Reloading app…',
   refreshLive: 'Refresh live',
   liveRefreshed: 'Live data refreshed.',
+  voiceListening: 'Listening… Speak a crop or page name',
+  voiceNotSupported: 'Voice search is not supported on this browser.',
+  voicePermissionDenied: 'Please allow microphone access for voice search.',
+  voiceNoMatch: 'Could not hear clearly. Please try again.',
+  voiceHeard: 'Heard:',
 });
 
 Object.assign(hi, {
@@ -401,6 +406,11 @@ Object.assign(hi, {
   updateAppliedReload: 'अपडेट पूरा हुआ! ऐप रीलोड हो रहा है…',
   refreshLive: 'लाइव रीफ़्रेश करें',
   liveRefreshed: 'लाइव जानकारी अपडेट हुई।',
+  voiceListening: 'सुन रहे हैं… फसल या पेज का नाम बोलें',
+  voiceNotSupported: 'इस ब्राउज़र में वॉइस सर्च उपलब्ध नहीं है।',
+  voicePermissionDenied: 'वॉइस सर्च के लिए माइक्रोफ़ोन की अनुमति दें।',
+  voiceNoMatch: 'साफ़ सुनाई नहीं दिया। कृपया फिर से बोलें।',
+  voiceHeard: 'सुना गया:',
 });
 
 Object.assign(mr, {
@@ -453,6 +463,11 @@ Object.assign(mr, {
   updateAppliedReload: 'अपडेट पूर्ण झाले! अॅप पुन्हा लोड होत आहे…',
   refreshLive: 'थेट रीफ्रेश करा',
   liveRefreshed: 'थेट माहिती अद्ययावत झाली.',
+  voiceListening: 'ऐकत आहे… पीक किंवा विभागाचे नाव बोला',
+  voiceNotSupported: 'या ब्राउझरमध्ये व्हॉइस सर्च उपलब्ध नाही.',
+  voicePermissionDenied: 'व्हॉइस सर्चसाठी मायक्रोफोनची परवानगी द्या.',
+  voiceNoMatch: 'स्पष्ट ऐकू आले नाही. कृपया पुन्हा बोला.',
+  voiceHeard: 'ऐकलेले:',
 });
 
 const dictionaries = { en, hi, mr };
