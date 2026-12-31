@@ -119,6 +119,48 @@
 .ai-chat-input-row input{flex:1;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .ai-context-badge{display:inline-block;margin:6px 0 0;padding:4px 10px;border-radius:999px;background:var(--green-pale);color:var(--green-dark);font-size:11px;font-weight:600}
 .guidance-lang-row{margin-bottom:10px}
+.ai-topbar-btn{white-space:nowrap}
+.ai-fab{
+  position:fixed;
+  right:20px;
+  bottom:22px;
+  z-index:44;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:11px 16px;
+  border:0;
+  border-radius:999px;
+  background:var(--green);
+  color:#fff;
+  font-weight:700;
+  font-size:13px;
+  box-shadow:0 12px 28px rgba(32,78,55,.32);
+}
+@media(max-width:580px){
+  .ai-fab{right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));padding:10px 14px;font-size:12px}
+  .ai-topbar-btn{display:none}
+}
+.ai-chat-modal{max-width:520px;display:flex;flex-direction:column;max-height:86vh}
+.ai-chat-messages{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  overflow-y:auto;
+  max-height:44vh;
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:14px;
+  background:#f7f9f6;
+  border:1px solid var(--line);
+}
+.chat-bubble{padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;max-width:92%}
+.chat-bubble p{margin:0}
+.chat-bubble small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+.chat-bubble-user{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.chat-bubble-ai{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:4px}
+.chat-bubble-warn{align-self:flex-start;background:#fff6eb;border:1px solid #f2d2a9;color:#9a5412}
+.chat-typing{opacity:.75;font-style:italic}
 
 /* Native-app feel inside Android WebView */
 html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}

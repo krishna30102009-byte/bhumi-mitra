@@ -65,7 +65,7 @@
           <button class="mobile-menu icon-button" id="mobile-menu" aria-label="Open navigation">☰</button>
           <div class="crumb"><span data-i18n="yourFarm">Your farm</span><span class="crumb-divider">/</span><strong id="current-crumb">Overview</strong></div>
           <div class="topbar-actions">
-            <div class="search-wrap"><label class="search-box"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Search crops, tools..." data-i18n-placeholder="searchPlaceholder" /><kbd>⌘ K</kbd></label><button class="icon-button voice-button" id="global-voice-btn" type="button" aria-label="Voice search" title="Voice search">🎙</button></div>
+            <div class="search-wrap"><label class="search-box"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Search crops, tools..." data-i18n-placeholder="searchPlaceholder" /><kbd>⌘ K</kbd></label><button class="icon-button voice-button" id="global-voice-btn" type="button" aria-label="Voice search" title="Voice search">🎙</button><button class="outline-button compact-button ai-topbar-btn" id="open-ai-chat-btn" type="button"><span>✦</span><span data-i18n="aiChatBtn">AI Chat</span></button></div>
             <label class="language-select"><span aria-hidden="true">◎</span><select id="language-picker" aria-label="Language"><option value="en">English</option><option value="mr">मराठी</option><option value="hi">हिन्दी</option></select></label>
             <button class="icon-button notification-button" id="notification-button" aria-label="Notifications"><span>♧</span><i></i></button>
             <button class="profile-trigger" data-route="profile"><span class="avatar" id="header-avatar">RK</span><span class="profile-trigger-copy"><strong id="header-name">Ramesh K.</strong><small data-i18n="smallholderFarmer">Smallholder farmer</small></span><span class="chevron">⌄</span></button>
@@ -153,12 +153,14 @@
       <button class="bottom-nav-item" data-route="soil"><span class="bottom-nav-icon" aria-hidden="true">▤</span><span data-i18n="soilAnalysis">Soil</span></button>
     </nav>
 
+    <button class="ai-fab" id="ai-fab-btn" type="button" aria-label="Open Gemini AI Chat"><span>✦</span><span data-i18n="aiChatBtn">AI Chat</span></button>
+
     <div class="modal-backdrop" id="ai-chat-backdrop" hidden>
       <section class="auth-modal ai-chat-modal" role="dialog" aria-modal="true" aria-labelledby="ai-chat-title">
         <button class="modal-close" id="ai-chat-close" aria-label="Close">×</button>
         <div class="auth-heading">
           <span class="auth-spark">✦</span>
-          <h2 id="ai-chat-title" data-i18n="aiAssistantTitle">Ask Bhumi Mitra Gemini AI</h2>
+          <h2 id="ai-chat-title" data-i18n="aiAssistantTitle">Bhumi Mitra AI Chat</h2>
           <p id="ai-chat-context-badge" class="ai-context-badge" hidden></p>
         </div>
         <div class="guidance-lang-row">
@@ -171,14 +173,14 @@
             </select>
           </label>
         </div>
+        <div class="ai-chat-messages" id="ai-chat-messages" aria-live="polite"></div>
         <form id="ai-chat-form" class="ai-chat-form">
           <div class="ai-chat-input-row">
             <input type="text" id="ai-chat-input" placeholder="Ask any farming question..." data-i18n-placeholder="aiChatPlaceholder" required />
             <button type="button" class="icon-button voice-button" id="ai-chat-mic" aria-label="Speak question">🎙</button>
+            <button type="submit" class="primary-button compact-button" id="ai-chat-submit" data-i18n="sendBtn">Send</button>
           </div>
-          <button type="submit" class="primary-button wide-button" id="ai-chat-submit" data-i18n="askAiSubmit">Ask Gemini AI →</button>
         </form>
-        <div class="ai-insight-box" id="ai-chat-answer" hidden></div>
       </section>
     </div>
 

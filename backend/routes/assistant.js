@@ -7,6 +7,7 @@ const router = Router();
 router.post('/ask', optionalAuth, async (request, response) => {
   const question = String(request.body?.question || '').trim().slice(0, 600);
   const context = String(request.body?.context || '').trim().slice(0, 1200);
+  const history = Array.isArray(request.body?.history) ? request.body.history.slice(-6) : [];
   const district = String(request.body?.district || request.farmer?.district || 'Maharashtra').trim();
   const language = String(request.body?.language || 'en').trim();
 
@@ -24,12 +25,15 @@ router.post('/ask', optionalAuth, async (request, response) => {
     const contextBlock = context
       ? `\nPrevious Gemini AI result context that the farmer is asking about:\n${context}\n`
       : '';
+    const historyBlock = history.length
+      ? `\nRecent chat history:\n${history.map((m) => `${m.role === 'user' ? 'Farmer' : 'Advisor'}: ${String(m.text || '').slice(0, 300)}`).join('\n')}\n`
+      : '';
 
     const ai = await callGeminiJson({
       language,
       prompt: `You are Bhumi Mitra's helpful Maharashtra agricultural assistant for a farmer in ${district}.
-${contextBlock}
-Farmer's question: "${question}"
+${contextBlock}${historyBlock}
+Farmer's latest message: "${question}"
 
 Give a practical, accurate, easy-to-understand answer tailored to Maharashtra farming conditions. Do not invent fake local prices or lab values.
 Return JSON with these exact keys:

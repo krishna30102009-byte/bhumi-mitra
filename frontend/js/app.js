@@ -694,10 +694,11 @@ function initAiAssistant() {
   const submitBtn = document.querySelector('#ai-chat-submit');
   const langPicker = document.querySelector('#guidance-lang-picker');
   const contextBadge = document.querySelector('#ai-chat-context-badge');
-  const answerBox = document.querySelector('#ai-chat-answer');
-  if (!backdrop || !form || !input) return;
+  const messagesBox = document.querySelector('#ai-chat-messages');
+  if (!backdrop || !form || !input || !messagesBox) return;
 
   let activeContext = '';
+  const chatHistory = [];
 
   if (langPicker) {
     langPicker.value = getGuidanceLanguage();
@@ -711,15 +712,62 @@ function initAiAssistant() {
     backdrop.hidden = true;
   };
 
+  const renderMessages = () => {
+    if (!chatHistory.length) {
+      messagesBox.innerHTML = `<div class="chat-bubble chat-bubble-ai"><p>${translate('aiWelcomeMsg')}</p></div>`;
+      return;
+    }
+    messagesBox.innerHTML = chatHistory.map((msg, idx) => {
+      if (msg.role === 'user') {
+        const div = document.createElement('div');
+        div.textContent = msg.text;
+        return `<div class="chat-bubble chat-bubble-user"><p>${div.innerHTML}</p></div>`;
+      }
+      if (msg.error) {
+        return `<div class="chat-bubble chat-bubble-warn"><strong>${msg.title}</strong><p>${msg.text}</p></div>`;
+      }
+      return `<div class="chat-bubble chat-bubble-ai"><p>${msg.text}</p>${msg.disclaimer ? `<small>${msg.disclaimer}</small>` : ''}<div class="ai-followup-bar"><button type="button" class="outline-button compact-button" data-chat-listen="${idx}">🔊 ${translate('listenAnswer')}</button><button type="button" class="outline-button compact-button" data-chat-stop>⏹ ${translate('stopVoiceBtn')}</button></div></div>`;
+    }).join('');
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+  };
+
+  messagesBox.addEventListener('click', (event) => {
+    const listenBtn = event.target.closest('[data-chat-listen]');
+    if (listenBtn) {
+      const idx = Number(listenBtn.dataset.chatListen);
+      const msg = chatHistory[idx];
+      if (!msg) return;
+      explainAndSpeak({
+        topic: 'Farming Advisory',
+        summary: msg.text,
+        fallbackText: msg.text,
+        button: listenBtn,
+        showToast,
+      });
+      return;
+    }
+    if (event.target.closest('[data-chat-stop]')) {
+      stopSpeaking();
+    }
+  });
+
   const askQuestion = async (questionText) => {
     const question = String(questionText || input.value || '').trim();
-    if (!question) return;
+    if (!question || submitBtn.disabled) return;
     const chosenLang = langPicker?.value || getGuidanceLanguage();
+
+    const historySnapshot = chatHistory.filter((m) => !m.error).slice(-6).map((m) => ({ role: m.role, text: m.text }));
+    chatHistory.push({ role: 'user', text: question });
+    input.value = '';
+    renderMessages();
+
     submitBtn.disabled = true;
-    submitBtn.textContent = translate('aiAnalyzing');
-    answerBox.hidden = false;
-    answerBox.className = 'ai-insight-box';
-    answerBox.innerHTML = `<p>${translate('analysisLoading')}</p>`;
+    submitBtn.textContent = '…';
+    const typingEl = document.createElement('div');
+    typingEl.className = 'chat-bubble chat-bubble-ai chat-typing';
+    typingEl.textContent = translate('analysisLoading');
+    messagesBox.append(typingEl);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
 
     try {
       const district = document.querySelector('#profile-district')?.value.trim() || 'Nashik, Maharashtra';
@@ -728,34 +776,35 @@ function initAiAssistant() {
         body: JSON.stringify({
           question,
           context: activeContext,
+          history: historySnapshot,
           district,
           language: chosenLang,
         }),
       });
-      answerBox.className = 'ai-insight-box';
-      answerBox.innerHTML = `<strong>${translate('aiBadge')} (${chosenLang.toUpperCase()})</strong><p>${data.answer} ${data.actionTip}</p><small>${data.disclaimer}</small><div class="ai-followup-bar"><button type="button" class="outline-button compact-button" id="ai-chat-listen">🔊 ${translate('listenAnswer')}</button><button type="button" class="outline-button compact-button" id="ai-chat-stop">⏹ ${translate('stopVoiceBtn')}</button></div>`;
-      answerBox.querySelector('#ai-chat-listen')?.addEventListener('click', (event) => {
-        explainAndSpeak({
-          topic: 'Farming Advisory',
-          summary: `Question: ${question}. Answer: ${data.answer}. Next step: ${data.actionTip}`,
-          fallbackText: `${data.answer} ${data.actionTip}`,
-          button: event.currentTarget,
-          showToast,
-        });
+      typingEl.remove();
+      chatHistory.push({
+        role: 'ai',
+        text: `${data.answer} ${data.actionTip}`.trim(),
+        disclaimer: data.disclaimer || '',
       });
-      answerBox.querySelector('#ai-chat-stop')?.addEventListener('click', stopSpeaking);
+      renderMessages();
     } catch (err) {
-      answerBox.className = 'ai-insight-box ai-insight-warn';
+      typingEl.remove();
       const notConfigured = err.data?.code === 'GEMINI_NOT_CONFIGURED';
-      answerBox.innerHTML = `<strong>${translate(notConfigured ? 'aiUnavailableTitle' : 'aiBusyTitle')}</strong><p>${notConfigured ? translate('aiUnavailableMsg') : err.message}</p>`;
+      chatHistory.push({
+        role: 'ai',
+        error: true,
+        title: translate(notConfigured ? 'aiUnavailableTitle' : 'aiBusyTitle'),
+        text: notConfigured ? translate('aiUnavailableMsg') : err.message,
+      });
+      renderMessages();
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = translate('askAiSubmit');
+      submitBtn.textContent = translate('sendBtn');
     }
   };
 
-  window.addEventListener('bhumi:open-ai-chat', (event) => {
-    const detail = event.detail || {};
+  const openChat = (detail = {}) => {
     activeContext = detail.context || '';
     if (langPicker) langPicker.value = getGuidanceLanguage();
     if (contextBadge) {
@@ -766,14 +815,18 @@ function initAiAssistant() {
         contextBadge.hidden = true;
       }
     }
-    answerBox.hidden = true;
+    renderMessages();
     input.value = detail.question || '';
     backdrop.hidden = false;
     input.focus();
     if (detail.autoSubmit && detail.question) {
       askQuestion(detail.question);
     }
-  });
+  };
+
+  window.addEventListener('bhumi:open-ai-chat', (event) => openChat(event.detail || {}));
+  document.querySelector('#open-ai-chat-btn')?.addEventListener('click', () => openChat());
+  document.querySelector('#ai-fab-btn')?.addEventListener('click', () => openChat());
 
   closeBtn?.addEventListener('click', close);
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
