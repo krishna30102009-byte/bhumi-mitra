@@ -17,7 +17,7 @@ function compassDir(deg) {
 }
 
 async function fetchOpenMeteo(lat, lon, baseTemplate) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=7`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FKolkata&forecast_days=7`;
   const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
   const raw = await response.json();
@@ -30,6 +30,8 @@ async function fetchOpenMeteo(lat, lon, baseTemplate) {
   const temp = Math.round(Number(cur.temperature_2m ?? baseTemplate.temp));
   const humidity = Math.round(Number(cur.relative_humidity_2m ?? baseTemplate.humidity));
   const rainfall = `${Number(cur.precipitation ?? 0).toFixed(1)} mm`;
+  const uvMax = Math.round(Number(daily.uv_index_max?.[0] ?? 5));
+  const uvLabel = uvMax >= 8 ? 'Very High' : uvMax >= 6 ? 'High' : uvMax >= 3 ? 'Moderate' : 'Low';
 
   const forecast = (daily.time || []).slice(0, 7).map((isoDate, i) => {
     const d = new Date(isoDate);
@@ -46,7 +48,12 @@ async function fetchOpenMeteo(lat, lon, baseTemplate) {
     };
   });
 
-  const highRain = rainChance >= 50 || (forecast[1]?.rain ?? 0) >= 50;
+  const tomorrowRain = forecast[1]?.rain ?? 0;
+  const highRain = rainChance >= 50 || tomorrowRain >= 50;
+  const isHot = (forecast[0]?.high ?? temp) >= 34;
+  const alertTitleKey = highRain ? 'kolhapurAlertTitle' : tomorrowRain >= 30 ? 'tomorrowRain' : isHot ? 'nagpurAlertTitle' : 'tomorrowRain';
+  const alertSubKey = highRain ? 'kolhapurAlertSub' : tomorrowRain >= 30 ? 'tomorrowRainSub' : isHot ? 'nagpurAlertSub' : 'sprayingAdvice';
+
   return {
     ...baseTemplate,
     temp,
@@ -56,10 +63,13 @@ async function fetchOpenMeteo(lat, lon, baseTemplate) {
     rainfall,
     windSpeed,
     windDir: compassDir(Number(cur.wind_direction_10m ?? 315)),
+    uv: `${uvMax} · ${uvLabel}`,
     icon: curMeta.icon,
     conditionKey: curMeta.conditionKey,
     rainRiskKey: rainChance >= 50 ? 'high' : rainChance >= 25 ? 'moderate' : 'low',
     bestWindow: highRain ? 'Pause spraying today' : '8 AM – 11 AM',
+    alertTitleKey,
+    alertSubKey,
     forecast: forecast.length === 7 ? forecast : baseTemplate.forecast,
   };
 }
