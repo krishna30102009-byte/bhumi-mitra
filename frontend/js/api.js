@@ -47,7 +47,23 @@ export async function apiRequest(url, options = {}) {
   const token = getAuthToken();
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(apiUrl(url), { ...options, headers });
+  const targetUrl = apiUrl(url);
+  let response;
+  try {
+    response = await fetch(targetUrl, {
+      ...options,
+      headers,
+      signal: options.signal || AbortSignal.timeout(25000),
+    });
+  } catch (networkErr) {
+    const base = getApiBaseUrl() || window.location.origin;
+    const msg = networkErr?.name === 'TimeoutError'
+      ? 'Request timed out. Please check your internet connection and try again.'
+      : `Cannot reach Bhumi Mitra server (${base}). Make sure the server is running and your phone is on the same Wi-Fi.`;
+    const err = new Error(msg);
+    err.status = 0;
+    throw err;
+  }
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
     const err = new Error('Backend server is not reachable. Check server URL or make sure the server is running.');

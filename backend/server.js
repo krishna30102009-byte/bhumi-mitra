@@ -36,7 +36,7 @@ app.use((request, response, next) => {
   if (request.method === 'OPTIONS') return response.sendStatus(204);
   return next();
 });
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '10mb' }));
 app.use('/uploads', express.static(uploadsDirectory));
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
