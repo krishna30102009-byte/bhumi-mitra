@@ -44,22 +44,23 @@ function initials(name) {
 }
 
 function updateProfileDisplay(profile) {
-  const name = profile.name || 'Ramesh Kumar';
+  const safe = profile && typeof profile === 'object' ? profile : getProfile();
+  const name = safe.name || 'Ramesh Kumar';
   document.querySelector('#profile-name').value = name;
-  document.querySelector('#profile-phone').value = profile.phone || '';
-  document.querySelector('#profile-district').value = profile.district || '';
-  document.querySelector('#profile-state').value = profile.state || 'Maharashtra';
+  document.querySelector('#profile-phone').value = safe.phone || '';
+  document.querySelector('#profile-district').value = safe.district || '';
+  document.querySelector('#profile-state').value = safe.state || 'Maharashtra';
   const sizeInput = document.querySelector('#profile-farm-size');
   const cropsInput = document.querySelector('#profile-primary-crops');
-  if (sizeInput) sizeInput.value = profile.farmSize || '4.5';
-  if (cropsInput) cropsInput.value = profile.primaryCrops || 'Onion, Grapes';
+  if (sizeInput) sizeInput.value = safe.farmSize || '4.5';
+  if (cropsInput) cropsInput.value = safe.primaryCrops || 'Onion, Grapes';
   const statSize = document.querySelector('#profile-stat-size');
   const statCrops = document.querySelector('#profile-stat-crops');
-  if (statSize) statSize.textContent = profile.farmSize || '4.5';
-  if (statCrops) statCrops.textContent = profile.primaryCrops || 'Onion, Grapes';
+  if (statSize) statSize.textContent = safe.farmSize || '4.5';
+  if (statCrops) statCrops.textContent = safe.primaryCrops || 'Onion, Grapes';
   const toggle = document.querySelector('#notification-toggle');
   if (toggle) {
-    const isOn = profile.notificationsOn !== false;
+    const isOn = safe.notificationsOn !== false;
     toggle.classList.toggle('on', isOn);
     toggle.setAttribute('aria-checked', String(isOn));
   }
@@ -227,6 +228,9 @@ function initAuthModal() {
         method: 'POST',
         body: JSON.stringify({ email: pendingEmail, code }),
       });
+      if (!data?.farmer || !data?.token) {
+        throw new Error(translate('authServerError'));
+      }
       setAuthToken(data.token);
       currentAuthUser = data.farmer;
       localStorage.setItem(PROFILE_KEY, JSON.stringify(data.farmer));
@@ -278,6 +282,9 @@ function initAuthModal() {
       if (data.verificationRequired) {
         openVerifyStep(data.email || email, data.devVerificationCode || '');
         return;
+      }
+      if (!data?.farmer || !data?.token) {
+        throw new Error(translate('authServerError'));
       }
       setAuthToken(data.token);
       currentAuthUser = data.farmer;
