@@ -1,5 +1,9 @@
 {
   "appId": "com.bhumimitra.app",
   "appName": "Bhumi Mitra",
-  "webDir": "frontend"
+  "webDir": "frontend",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
 }

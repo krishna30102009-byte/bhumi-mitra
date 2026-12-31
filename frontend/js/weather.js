@@ -1,6 +1,7 @@
 import { districtWeather } from './data.js';
 import { translate } from './language.js';
 import { pushLiveAlert } from './notifications.js';
+import { apiUrl } from './api.js';
 
 const dayKeys = ['dayToday', 'dayTue', 'dayWed', 'dayThu', 'dayFri', 'daySat', 'daySun'];
 const liveWeatherByDistrict = { ...districtWeather };
@@ -113,7 +114,7 @@ export function initWeather(showToast) {
         params.set('lon', String(coords.longitude));
       }
       if (forceRefresh) params.set('refresh', '1');
-      const res = await fetch(`/api/weather?${params.toString()}`);
+      const res = await fetch(apiUrl(`/api/weather?${params.toString()}`));
       if (!res.ok) return;
       const payload = await res.json();
       if (payload?.weather) {

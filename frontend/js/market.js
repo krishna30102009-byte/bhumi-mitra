@@ -1,6 +1,6 @@
 import { demoMarkets, demoBuyers } from './data.js';
 import { getLanguage, translate, translateIn } from './language.js';
-import { apiRequest, getAuthToken } from './api.js';
+import { apiRequest, apiUrl, getAuthToken } from './api.js';
 import { pushLiveAlert } from './notifications.js';
 
 const icons = {
@@ -132,7 +132,7 @@ function updateMandiDropdown() {
 async function loadLiveMarkets(forceRefresh = false) {
   try {
     const url = forceRefresh ? '/api/market/prices?refresh=1' : '/api/market/prices';
-    const res = await fetch(url);
+    const res = await fetch(apiUrl(url));
     if (!res.ok) return;
     const data = await res.json();
     if (Array.isArray(data.prices) && data.prices.length) {

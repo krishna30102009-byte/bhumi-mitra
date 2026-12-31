@@ -4,7 +4,7 @@ import { initWeather, renderForecast } from './weather.js';
 import { initMarket } from './market.js';
 import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
-import { apiRequest, getAuthToken, setAuthToken } from './api.js';
+import { apiRequest, apiUrl, getAuthToken, setAuthToken } from './api.js';
 import { renderNotificationPanel, loadInitialLiveAlert, requestMobileAlertPermission, triggerServerLiveNotification } from './notifications.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
@@ -478,7 +478,7 @@ function initAppUpdates(showToast) {
       // Wait briefly for backend --watch restart if backend files changed, then reload.
       for (let i = 0; i < 8; i += 1) {
         await new Promise((r) => setTimeout(r, 400));
-        const ok = await fetch('/api/health').then((r) => r.ok).catch(() => false);
+        const ok = await fetch(apiUrl('/api/health')).then((r) => r.ok).catch(() => false);
         if (ok) break;
       }
       window.location.reload();

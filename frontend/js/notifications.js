@@ -1,3 +1,5 @@
+import { apiUrl } from './api.js';
+
 const SENT_ALERTS_KEY = 'bhumiMitra.sentAlerts.v1';
 const liveAlerts = [];
 
@@ -68,7 +70,7 @@ export async function subscribeWebPush() {
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {
-    const keyRes = await fetch('/api/notifications/vapid-public-key');
+    const keyRes = await fetch(apiUrl('/api/notifications/vapid-public-key'));
     if (!keyRes.ok) return false;
     const { publicKey } = await keyRes.json();
     sub = await reg.pushManager.subscribe({
@@ -80,7 +82,7 @@ export async function subscribeWebPush() {
   const token = (() => { try { return localStorage.getItem('bhumiMitra.authToken.v1') || ''; } catch { return ''; } })();
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
-  await fetch('/api/notifications/subscribe', {
+  await fetch(apiUrl('/api/notifications/subscribe'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ subscription: sub.toJSON(), district }),
@@ -91,7 +93,7 @@ export async function subscribeWebPush() {
 export async function loadInitialLiveAlert() {
   const district = document.querySelector('#weather-location')?.value || 'Nashik, Maharashtra';
   try {
-    const res = await fetch(`/api/notifications/live?district=${encodeURIComponent(district)}`);
+    const res = await fetch(apiUrl(`/api/notifications/live?district=${encodeURIComponent(district)}`));
     if (!res.ok) return;
     const data = await res.json();
     if (data?.payload) {
@@ -110,7 +112,7 @@ export async function loadInitialLiveAlert() {
 export async function triggerServerLiveNotification() {
   const district = document.querySelector('#weather-location')?.value || 'Nashik, Maharashtra';
   await subscribeWebPush().catch(() => false);
-  const res = await fetch('/api/notifications/send-live', {
+  const res = await fetch(apiUrl('/api/notifications/send-live'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ district }),
