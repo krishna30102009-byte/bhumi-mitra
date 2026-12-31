@@ -6,7 +6,7 @@ import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
 import { apiRequest, apiUrl, getAuthToken, setAuthToken } from './api.js';
 import { renderNotificationPanel, loadInitialLiveAlert, requestMobileAlertPermission, triggerServerLiveNotification } from './notifications.js';
-import { explainAndSpeak, speakText, startVoiceCapture } from './voice.js';
+import { explainAndSpeak, getGuidanceLanguage, setGuidanceLanguage, startVoiceCapture, stopSpeaking } from './voice.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
 let toastTimer;
@@ -580,6 +580,9 @@ function initSearch(navigation, market) {
       showToast,
       onInterim: (text) => { search.value = text; },
       onResult: (transcript) => runSearchQuery(transcript, true),
+      onUnavailable: () => {
+        window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', { detail: { question: search.value || '' } }));
+      },
     });
   });
 
@@ -655,6 +658,7 @@ function initLanguage(navigation, weather, market, cropHealth, soil) {
     const language = setLanguage(picker.value);
     try { localStorage.setItem('bhumiMitra.language', language); } catch { /* the interface still works without persistence */ }
     updateDashboardDate(language);
+    setGuidanceLanguage(language);
     navigation.refresh();
     weather.updateLocation();
     renderForecast();
@@ -688,19 +692,29 @@ function initAiAssistant() {
   const input = document.querySelector('#ai-chat-input');
   const micBtn = document.querySelector('#ai-chat-mic');
   const submitBtn = document.querySelector('#ai-chat-submit');
+  const langPicker = document.querySelector('#guidance-lang-picker');
   const contextBadge = document.querySelector('#ai-chat-context-badge');
   const answerBox = document.querySelector('#ai-chat-answer');
   if (!backdrop || !form || !input) return;
 
   let activeContext = '';
 
+  if (langPicker) {
+    langPicker.value = getGuidanceLanguage();
+    langPicker.addEventListener('change', () => {
+      setGuidanceLanguage(langPicker.value);
+    });
+  }
+
   const close = () => {
+    stopSpeaking();
     backdrop.hidden = true;
   };
 
   const askQuestion = async (questionText) => {
     const question = String(questionText || input.value || '').trim();
     if (!question) return;
+    const chosenLang = langPicker?.value || getGuidanceLanguage();
     submitBtn.disabled = true;
     submitBtn.textContent = translate('aiAnalyzing');
     answerBox.hidden = false;
@@ -715,11 +729,11 @@ function initAiAssistant() {
           question,
           context: activeContext,
           district,
-          language: getLanguage(),
+          language: chosenLang,
         }),
       });
       answerBox.className = 'ai-insight-box';
-      answerBox.innerHTML = `<strong>${translate('aiBadge')}</strong><p>${data.answer} ${data.actionTip}</p><small>${data.disclaimer}</small><div class="ai-followup-bar"><button type="button" class="outline-button compact-button" id="ai-chat-listen">🔊 ${translate('listenAnswer')}</button></div>`;
+      answerBox.innerHTML = `<strong>${translate('aiBadge')} (${chosenLang.toUpperCase()})</strong><p>${data.answer} ${data.actionTip}</p><small>${data.disclaimer}</small><div class="ai-followup-bar"><button type="button" class="outline-button compact-button" id="ai-chat-listen">🔊 ${translate('listenAnswer')}</button><button type="button" class="outline-button compact-button" id="ai-chat-stop">⏹ ${translate('stopVoiceBtn')}</button></div>`;
       answerBox.querySelector('#ai-chat-listen')?.addEventListener('click', (event) => {
         explainAndSpeak({
           topic: 'Farming Advisory',
@@ -729,6 +743,7 @@ function initAiAssistant() {
           showToast,
         });
       });
+      answerBox.querySelector('#ai-chat-stop')?.addEventListener('click', stopSpeaking);
     } catch (err) {
       answerBox.className = 'ai-insight-box ai-insight-warn';
       const notConfigured = err.data?.code === 'GEMINI_NOT_CONFIGURED';
@@ -742,6 +757,7 @@ function initAiAssistant() {
   window.addEventListener('bhumi:open-ai-chat', (event) => {
     const detail = event.detail || {};
     activeContext = detail.context || '';
+    if (langPicker) langPicker.value = getGuidanceLanguage();
     if (contextBadge) {
       if (detail.label) {
         contextBadge.textContent = `${translate('aiContextLabel')} ${detail.label}`;

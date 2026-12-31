@@ -118,6 +118,7 @@
 .ai-chat-input-row{display:flex;align-items:center;gap:8px}
 .ai-chat-input-row input{flex:1;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .ai-context-badge{display:inline-block;margin:6px 0 0;padding:4px 10px;border-radius:999px;background:var(--green-pale);color:var(--green-dark);font-size:11px;font-weight:600}
+.guidance-lang-row{margin-bottom:10px}
 
 /* Native-app feel inside Android WebView */
 html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
