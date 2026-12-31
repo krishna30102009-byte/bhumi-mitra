@@ -62,7 +62,28 @@ function issueSession(farmerId) {
   return token;
 }
 
-async function createAndSendVerification(email, name, phone = '') {
+function normalizeOtpDigits(raw) {
+  const devanagari = '०१२३४५६७८९';
+  return String(raw || '')
+    .replace(/[०-९]/g, (ch) => String(devanagari.indexOf(ch)))
+    .replace(/\D/g, '');
+}
+
+async function createAndSendVerification(email, name, phone = '', forceNew = false) {
+  const existingRecord = db.prepare('SELECT expires_at, created_at FROM email_verifications WHERE email = ?').get(email);
+  if (!forceNew && existingRecord && existingRecord.expires_at > Date.now()) {
+    const createdMs = Date.parse(`${existingRecord.created_at}Z`);
+    if (Number.isFinite(createdMs) && Date.now() - createdMs < 60_000) {
+      return {
+        verificationRequired: true,
+        email,
+        delivered: true,
+        reusedRecent: true,
+        expiresInMinutes: 15,
+      };
+    }
+  }
+
   const code = String(crypto.randomInt(100000, 1000000));
   const codeHash = hashToken(`${email}:${code}`);
   const expiresAt = Date.now() + VERIFY_TTL_MS;
@@ -138,7 +159,7 @@ router.post('/signup', authLimiter, async (request, response) => {
 
 router.post('/verify-email', authLimiter, (request, response) => {
   const email = String(request.body?.email || '').trim().toLowerCase();
-  const code = String(request.body?.code || '').trim();
+  const code = normalizeOtpDigits(request.body?.code);
 
   if (!email || !/^\d{6}$/.test(code)) {
     return response.status(400).json({ error: 'Please enter the 6-digit verification code.' });
@@ -193,7 +214,7 @@ router.post('/resend-verification', authLimiter, async (request, response) => {
   }
 
   try {
-    const result = await createAndSendVerification(email, farmerRow.full_name, farmerRow.phone || '');
+    const result = await createAndSendVerification(email, farmerRow.full_name, farmerRow.phone || '', true);
     return response.json(result);
   } catch (err) {
     return response.status(500).json({ error: err.message || 'Could not resend verification code.' });

@@ -201,8 +201,10 @@ function initAuthModal() {
   document.querySelectorAll('[data-auth-tab]').forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.authTab)));
   document.querySelector('#auth-back-btn')?.addEventListener('click', () => setMode('login'));
 
-  document.querySelector('#auth-resend-btn')?.addEventListener('click', async () => {
-    if (!pendingEmail) return;
+  const resendBtn = document.querySelector('#auth-resend-btn');
+  resendBtn?.addEventListener('click', async () => {
+    if (!pendingEmail || resendBtn.disabled) return;
+    resendBtn.disabled = true;
     showVerifyError('');
     try {
       const data = await apiRequest('/api/auth/resend-verification', {
@@ -213,12 +215,17 @@ function initAuthModal() {
       showToast(translate('codeResentToast'));
     } catch (err) {
       showVerifyError(err.message || translate('authServerError'));
+    } finally {
+      window.setTimeout(() => { resendBtn.disabled = false; }, 15000);
     }
   });
 
   verifyForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const code = document.querySelector('#auth-verify-code').value.trim();
+    if (verifySubmitBtn.disabled) return;
+    const rawCode = document.querySelector('#auth-verify-code').value;
+    const devanagari = '०१२३४५६७८९';
+    const code = rawCode.replace(/[०-९]/g, (c) => String(devanagari.indexOf(c))).replace(/\D/g, '');
     showVerifyError('');
     verifySubmitBtn.disabled = true;
     verifySubmitBtn.textContent = translate('authSyncing');
@@ -250,6 +257,7 @@ function initAuthModal() {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submitBtn.disabled) return;
     const mode = form.dataset.mode === 'signup' ? 'signup' : 'login';
     const email = document.querySelector('#auth-email').value.trim();
     const password = document.querySelector('#auth-password').value;
