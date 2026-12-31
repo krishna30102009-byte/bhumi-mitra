@@ -112,6 +112,12 @@
   70%{box-shadow:0 0 0 10px rgba(46,104,72,0)}
   100%{box-shadow:0 0 0 0 rgba(46,104,72,0)}
 }
+.ai-followup-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ai-chat-modal{max-width:460px}
+.ai-chat-form{display:flex;flex-direction:column;gap:10px}
+.ai-chat-input-row{display:flex;align-items:center;gap:8px}
+.ai-chat-input-row input{flex:1;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.ai-context-badge{display:inline-block;margin:6px 0 0;padding:4px 10px;border-radius:999px;background:var(--green-pale);color:var(--green-dark);font-size:11px;font-weight:600}
 
 /* Native-app feel inside Android WebView */
 html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}

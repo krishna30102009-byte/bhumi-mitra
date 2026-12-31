@@ -548,10 +548,14 @@ function initSearch(navigation, market) {
     const cleaned = String(rawText || '').trim();
     if (!cleaned) return;
     const value = cleaned.toLocaleLowerCase();
-    const match = routeWords.find(([word]) => value.includes(word));
+    const wordCount = value.split(/\s+/).length;
+    const match = wordCount <= 3 ? routeWords.find(([word]) => value.includes(word)) : null;
     if (!match) {
-      search.value = cleaned;
-      showToast(translate('searchNothing'));
+      // Treat questions or multi-word queries as a direct Gemini AI question!
+      window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {
+        detail: { question: cleaned, autoSubmit: true },
+      }));
+      search.value = '';
       return;
     }
     navigation.navigate(match[1]);
@@ -575,6 +579,7 @@ function initSearch(navigation, market) {
     startVoiceCapture({
       button: voiceBtn,
       showToast,
+      onInterim: (text) => { search.value = text; },
       onResult: (transcript) => runSearchQuery(transcript, true),
     });
   });
@@ -583,6 +588,10 @@ function initSearch(navigation, market) {
     startVoiceCapture({
       button: event.currentTarget,
       showToast,
+      onInterim: (text) => {
+        const cropInput = document.querySelector('#crop-search');
+        if (cropInput) cropInput.value = text;
+      },
       onResult: (transcript) => {
         const cropInput = document.querySelector('#crop-search');
         if (cropInput) {
@@ -673,6 +682,97 @@ function initSplash3d() {
   splash.addEventListener('click', dismiss);
 }
 
+function initAiAssistant() {
+  const backdrop = document.querySelector('#ai-chat-backdrop');
+  const closeBtn = document.querySelector('#ai-chat-close');
+  const form = document.querySelector('#ai-chat-form');
+  const input = document.querySelector('#ai-chat-input');
+  const micBtn = document.querySelector('#ai-chat-mic');
+  const submitBtn = document.querySelector('#ai-chat-submit');
+  const contextBadge = document.querySelector('#ai-chat-context-badge');
+  const answerBox = document.querySelector('#ai-chat-answer');
+  if (!backdrop || !form || !input) return;
+
+  let activeContext = '';
+
+  const close = () => {
+    backdrop.hidden = true;
+  };
+
+  const askQuestion = async (questionText) => {
+    const question = String(questionText || input.value || '').trim();
+    if (!question) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = translate('aiAnalyzing');
+    answerBox.hidden = false;
+    answerBox.className = 'ai-insight-box';
+    answerBox.innerHTML = `<p>${translate('analysisLoading')}</p>`;
+
+    try {
+      const district = document.querySelector('#profile-district')?.value.trim() || 'Nashik, Maharashtra';
+      const data = await apiRequest('/api/assistant/ask', {
+        method: 'POST',
+        body: JSON.stringify({
+          question,
+          context: activeContext,
+          district,
+          language: getLanguage(),
+        }),
+      });
+      answerBox.className = 'ai-insight-box';
+      answerBox.innerHTML = `<strong>${translate('aiBadge')}</strong><p>${data.answer} ${data.actionTip}</p><small>${data.disclaimer}</small><div class="ai-followup-bar"><button type="button" class="outline-button compact-button" id="ai-chat-listen">🔊 ${translate('listenAnswer')}</button></div>`;
+      answerBox.querySelector('#ai-chat-listen')?.addEventListener('click', () => {
+        speakText(`${data.answer} ${data.actionTip}`);
+      });
+    } catch (err) {
+      answerBox.className = 'ai-insight-box ai-insight-warn';
+      const notConfigured = err.data?.code === 'GEMINI_NOT_CONFIGURED';
+      answerBox.innerHTML = `<strong>${translate(notConfigured ? 'aiUnavailableTitle' : 'aiBusyTitle')}</strong><p>${notConfigured ? translate('aiUnavailableMsg') : err.message}</p>`;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = translate('askAiSubmit');
+    }
+  };
+
+  window.addEventListener('bhumi:open-ai-chat', (event) => {
+    const detail = event.detail || {};
+    activeContext = detail.context || '';
+    if (contextBadge) {
+      if (detail.label) {
+        contextBadge.textContent = `${translate('aiContextLabel')} ${detail.label}`;
+        contextBadge.hidden = false;
+      } else {
+        contextBadge.hidden = true;
+      }
+    }
+    answerBox.hidden = true;
+    input.value = detail.question || '';
+    backdrop.hidden = false;
+    input.focus();
+    if (detail.autoSubmit && detail.question) {
+      askQuestion(detail.question);
+    }
+  });
+
+  closeBtn?.addEventListener('click', close);
+  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    askQuestion(input.value);
+  });
+  micBtn?.addEventListener('click', () => {
+    startVoiceCapture({
+      button: micBtn,
+      showToast,
+      onInterim: (text) => { input.value = text; },
+      onResult: (transcript) => {
+        input.value = transcript;
+        askQuestion(transcript);
+      },
+    });
+  });
+}
+
 initSplash3d();
 const navigation = initNavigation();
 const weather = initWeather(showToast);
@@ -689,6 +789,7 @@ initProfile(authModal);
 initHeader(showToast);
 initAppUpdates(showToast);
 initSearch(navigation, market);
+initAiAssistant();
 initLanguage(navigation, weather, market, cropHealth, soil);
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {

@@ -7,9 +7,16 @@ const SPEECH_LANGS = {
 };
 
 const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let activeRecognition = null;
 
 export function isVoiceSupported() {
   return Boolean(SpeechRecognitionCtor);
+}
+
+export function stopSpeaking() {
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+  }
 }
 
 export function speakText(text) {
@@ -26,41 +33,75 @@ export function speakText(text) {
   }
 }
 
-export function startVoiceCapture({ button, onResult, showToast }) {
+export function startVoiceCapture({ button, onInterim, onResult, showToast }) {
   if (!SpeechRecognitionCtor) {
     showToast(translate('voiceNotSupported'), 'error');
     return;
   }
 
+  if (activeRecognition) {
+    try { activeRecognition.abort(); } catch { /* ignore */ }
+    activeRecognition = null;
+  }
+
   const recognition = new SpeechRecognitionCtor();
+  activeRecognition = recognition;
   recognition.lang = SPEECH_LANGS[getLanguage()] || 'en-IN';
-  recognition.interimResults = false;
+  recognition.interimResults = true;
+  recognition.continuous = false;
   recognition.maxAlternatives = 1;
 
   if (button) button.classList.add('listening');
   showToast(translate('voiceListening'));
 
-  let handled = false;
+  let finalTranscript = '';
+  let interimTranscript = '';
+  let delivered = false;
+  let hadError = false;
+
+  const deliver = (text) => {
+    const clean = String(text || '').trim();
+    if (!clean || delivered) return;
+    delivered = true;
+    onResult?.(clean);
+  };
+
   recognition.onresult = (event) => {
-    handled = true;
-    const transcript = event.results?.[0]?.[0]?.transcript?.trim() || '';
-    if (transcript && onResult) {
-      onResult(transcript);
+    interimTranscript = '';
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      const piece = event.results[i]?.[0]?.transcript || '';
+      if (event.results[i].isFinal) {
+        finalTranscript += ` ${piece}`;
+      } else {
+        interimTranscript += ` ${piece}`;
+      }
+    }
+    const preview = (finalTranscript || interimTranscript).trim();
+    if (preview && onInterim) onInterim(preview);
+    if (finalTranscript.trim()) {
+      deliver(finalTranscript);
     }
   };
 
   recognition.onerror = (event) => {
+    hadError = true;
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
       showToast(translate('voicePermissionDenied'), 'error');
-    } else if (event.error !== 'aborted') {
+    } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
       showToast(translate('voiceNoMatch'), 'error');
     }
   };
 
   recognition.onend = () => {
     if (button) button.classList.remove('listening');
-    if (!handled) {
-      // Nothing recognized; onerror or silent end already handled
+    if (activeRecognition === recognition) activeRecognition = null;
+    if (!delivered) {
+      const fallback = (finalTranscript || interimTranscript).trim();
+      if (fallback) {
+        deliver(fallback);
+      } else if (!hadError) {
+        showToast(translate('voiceNoMatch'), 'error');
+      }
     }
   };
 
@@ -68,6 +109,7 @@ export function startVoiceCapture({ button, onResult, showToast }) {
     recognition.start();
   } catch {
     if (button) button.classList.remove('listening');
+    activeRecognition = null;
     showToast(translate('voiceNotSupported'), 'error');
   }
 }

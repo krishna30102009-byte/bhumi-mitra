@@ -175,6 +175,14 @@ describe('Bhumi Mitra Full-Stack Verification Suite', () => {
       body: JSON.stringify({ soilType: 'black', ph: 6.5 }),
     });
     assert.equal(soilAiRes.status, 503);
+
+    const assistantRes = await fetch(`${baseUrl}/api/assistant/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'Which organic spray for onion?', context: 'Purple blotch' }),
+    });
+    assert.equal(assistantRes.status, 503);
+    assert.equal((await assistantRes.json()).code, 'GEMINI_NOT_CONFIGURED');
   });
 
   it('6. Market prices, buyers, and farmer enquiries work', async () => {

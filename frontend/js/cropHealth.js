@@ -1,6 +1,7 @@
 import { cropDemoResults } from './data.js';
 import { getLanguage, translate } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
+import { speakText } from './voice.js';
 
 const HISTORY_KEY = 'bhumiMitra.cropHistory.v1';
 
@@ -71,6 +72,8 @@ export function initCropHealth(showToast) {
   let selectedFile = null;
   let statusKey = 'statusWaiting';
   let serverScans = null;
+  let lastAiResult = null;
+  let lastCropName = '';
 
   const updateStatus = (key) => {
     statusKey = key;
@@ -94,6 +97,7 @@ export function initCropHealth(showToast) {
   };
 
   const renderAiResult = (res) => {
+    lastAiResult = res;
     document.querySelector('#crop-result-kicker').textContent = `${translate('aiBadge')} · ${res.severity || ''}`.trim();
     document.querySelector('#crop-confidence-badge').textContent = res.confidence || 'AI';
     document.querySelector('#result-disease').textContent = res.disease;
@@ -216,6 +220,7 @@ export function initCropHealth(showToast) {
         }),
       });
 
+      lastCropName = cropType;
       renderAiResult(data.result);
       updateStatus('aiBadge');
       if (data.scan) {
@@ -225,7 +230,19 @@ export function initCropHealth(showToast) {
         items.unshift({ crop: cropType, fileName: selectedFile.name, diagnosis: data.result.disease, date: new Date().toLocaleDateString() });
         saveHistory(items);
       }
-      renderHistory();
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+  });
+  document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    const summary = `Crop: ${lastCropName}. Diagnosis: ${lastAiResult.disease}. Symptoms: ${lastAiResult.symptoms}. Care: ${(lastAiResult.care || []).join('; ')}`;
+    window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {
+      detail: { label: `${lastCropName} · ${lastAiResult.disease}`, context: summary },
+    }));
+  });
+
+  renderHistory();
       showToast(translate('reportReady'));
     } catch (err) {
       const notConfigured = err.data?.code === 'GEMINI_NOT_CONFIGURED';
@@ -243,24 +260,84 @@ export function initCropHealth(showToast) {
   const syncFromServer = async () => {
     if (!getAuthToken()) {
       serverScans = null;
-      renderHistory();
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+  });
+  document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    const summary = `Crop: ${lastCropName}. Diagnosis: ${lastAiResult.disease}. Symptoms: ${lastAiResult.symptoms}. Care: ${(lastAiResult.care || []).join('; ')}`;
+    window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {
+      detail: { label: `${lastCropName} · ${lastAiResult.disease}`, context: summary },
+    }));
+  });
+
+  renderHistory();
       return;
     }
     try {
       const data = await apiRequest('/api/crop/scans');
       serverScans = data.scans || [];
-      renderHistory();
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+  });
+  document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    const summary = `Crop: ${lastCropName}. Diagnosis: ${lastAiResult.disease}. Symptoms: ${lastAiResult.symptoms}. Care: ${(lastAiResult.care || []).join('; ')}`;
+    window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {
+      detail: { label: `${lastCropName} · ${lastAiResult.disease}`, context: summary },
+    }));
+  });
+
+  renderHistory();
     } catch {
       serverScans = null;
-      renderHistory();
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+  });
+  document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    const summary = `Crop: ${lastCropName}. Diagnosis: ${lastAiResult.disease}. Symptoms: ${lastAiResult.symptoms}. Care: ${(lastAiResult.care || []).join('; ')}`;
+    window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {
+      detail: { label: `${lastCropName} · ${lastAiResult.disease}`, context: summary },
+    }));
+  });
+
+  renderHistory();
     }
   };
+
+  document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+  });
+  document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    const summary = `Crop: ${lastCropName}. Diagnosis: ${lastAiResult.disease}. Symptoms: ${lastAiResult.symptoms}. Care: ${(lastAiResult.care || []).join('; ')}`;
+    window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {
+      detail: { label: `${lastCropName} · ${lastAiResult.disease}`, context: summary },
+    }));
+  });
 
   renderHistory();
   return {
     refresh: () => {
       updateStatus(statusKey);
-      renderHistory();
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+  });
+  document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
+    if (!lastAiResult) return;
+    const summary = `Crop: ${lastCropName}. Diagnosis: ${lastAiResult.disease}. Symptoms: ${lastAiResult.symptoms}. Care: ${(lastAiResult.care || []).join('; ')}`;
+    window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {
+      detail: { label: `${lastCropName} · ${lastAiResult.disease}`, context: summary },
+    }));
+  });
+
+  renderHistory();
     },
     syncFromServer,
   };

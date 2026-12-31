@@ -11,6 +11,7 @@ import weatherRouter from './routes/weather.js';
 import notificationsRouter, { startNotificationScheduler } from './routes/notifications.js';
 import updatesRouter from './routes/updates.js';
 import adminRouter from './routes/admin.js';
+import assistantRouter from './routes/assistant.js';
 
 const currentFile = fileURLToPath(import.meta.url);
 const currentDirectory = path.dirname(currentFile);
@@ -48,6 +49,7 @@ app.use('/api/weather', weatherRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/updates', updatesRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/assistant', assistantRouter);
 app.use(express.static(frontendDirectory));
 app.get('*', (_request, response) => response.sendFile(path.join(frontendDirectory, 'index.html')));
 

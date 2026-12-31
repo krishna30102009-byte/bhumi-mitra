@@ -354,6 +354,12 @@ Object.assign(en, {
   voicePermissionDenied: 'Please allow microphone access for voice search.',
   voiceNoMatch: 'Could not hear clearly. Please try again.',
   voiceHeard: 'Heard:',
+  listenAnswer: 'Listen',
+  askGeminiFollowup: 'Ask Gemini follow-up',
+  aiAssistantTitle: 'Ask Bhumi Mitra Gemini AI',
+  aiChatPlaceholder: 'Type or speak your farming question…',
+  askAiSubmit: 'Ask Gemini AI →',
+  aiContextLabel: 'Regarding:',
 });
 
 Object.assign(hi, {
@@ -411,6 +417,12 @@ Object.assign(hi, {
   voicePermissionDenied: 'वॉइस सर्च के लिए माइक्रोफ़ोन की अनुमति दें।',
   voiceNoMatch: 'साफ़ सुनाई नहीं दिया। कृपया फिर से बोलें।',
   voiceHeard: 'सुना गया:',
+  listenAnswer: 'सुनें',
+  askGeminiFollowup: 'Gemini से अगला सवाल पूछें',
+  aiAssistantTitle: 'Bhumi Mitra Gemini AI से पूछें',
+  aiChatPlaceholder: 'खेती से जुड़ा कोई भी सवाल लिखें या बोलें…',
+  askAiSubmit: 'Gemini AI से पूछें →',
+  aiContextLabel: 'संदर्भ:',
 });
 
 Object.assign(mr, {
@@ -468,6 +480,12 @@ Object.assign(mr, {
   voicePermissionDenied: 'व्हॉइस सर्चसाठी मायक्रोफोनची परवानगी द्या.',
   voiceNoMatch: 'स्पष्ट ऐकू आले नाही. कृपया पुन्हा बोला.',
   voiceHeard: 'ऐकलेले:',
+  listenAnswer: 'ऐका',
+  askGeminiFollowup: 'Gemini ला पुढचा प्रश्न विचारा',
+  aiAssistantTitle: 'Bhumi Mitra Gemini AI ला विचारा',
+  aiChatPlaceholder: 'शेतीबद्दल कोणताही प्रश्न लिहा किंवा बोला…',
+  askAiSubmit: 'Gemini AI ला विचारा →',
+  aiContextLabel: 'संदर्भ:',
 });
 
 const dictionaries = { en, hi, mr };
