@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { db } from '../db/database.js';
 import { requireAuth } from '../middleware/auth.js';
 import { callGeminiJson, isGeminiConfigured } from '../utils/gemini.js';
+import { fetchLiveMsambPrices } from '../utils/msamb.js';
 import { demoBuyers, demoMarkets } from '../../frontend/js/data.js';
 
 const router = Router();
@@ -52,11 +53,20 @@ router.get('/prices', async (request, response) => {
 
   let sourceList = demoMarkets;
   let source = 'demo-reference';
+  let updatedAt = '';
+
   try {
-    const live = await fetchLiveMandiPrices();
-    if (live?.length) {
-      sourceList = live;
-      source = 'agmarknet-live';
+    const msamb = await fetchLiveMsambPrices();
+    if (msamb?.prices?.length) {
+      sourceList = msamb.prices;
+      source = 'msamb-live';
+      updatedAt = msamb.updatedAt;
+    } else {
+      const live = await fetchLiveMandiPrices();
+      if (live?.length) {
+        sourceList = live;
+        source = 'agmarknet-live';
+      }
     }
   } catch { /* fallback to demoMarkets */ }
 
@@ -67,7 +77,7 @@ router.get('/prices', async (request, response) => {
     return matchCategory && matchMarket && matchQuery;
   });
 
-  return response.json({ prices: items, source });
+  return response.json({ prices: items, source, updatedAt });
 });
 
 router.get('/buyers', (_request, response) => {

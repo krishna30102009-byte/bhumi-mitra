@@ -8,6 +8,9 @@ const icons = {
 };
 const ENQUIRIES_KEY = 'bhumiMitra.enquiries.v1';
 const currency = (value) => `₹${value.toLocaleString('en-IN')}`;
+let marketRows = [...demoMarkets];
+let marketSource = 'demo-reference';
+let marketUpdatedAt = '';
 let activeCropKey = 'onion';
 let serverEnquiries = null;
 
@@ -37,7 +40,7 @@ function matchesQuery(row, query) {
 }
 
 function updateTrendChart(cropKey = activeCropKey) {
-  const row = demoMarkets.find((item) => item.key === cropKey) || demoMarkets[0];
+  const row = marketRows.find((item) => item.key === cropKey) || marketRows[0];
   if (!row) return;
   activeCropKey = row.key;
 
@@ -89,7 +92,7 @@ export function renderMarkets() {
   const category = document.querySelector('#market-filter').value;
   const market = document.querySelector('#mandi-filter').value;
   const sortMode = document.querySelector('#market-sort')?.value || 'default';
-  const matches = demoMarkets.filter((row) => matchesQuery(row, query)
+  const matches = marketRows.filter((row) => matchesQuery(row, query)
     && (category === 'all' || row.category === category)
     && (market === 'all' || row.market === market));
   if (sortMode === 'high') matches.sort((a, b) => b.modal - a.modal);
@@ -97,12 +100,45 @@ export function renderMarkets() {
   body.innerHTML = matches.map((row) => {
     const bars = row.bars.map((height) => `<i style="height:${height}px"></i>`).join('');
     const selectedClass = row.key === activeCropKey ? 'market-row-selected' : '';
-    return `<tr class="clickable-row ${selectedClass}" data-crop-key="${row.key}"><td><span class="commodity-cell"><span class="table-commodity ${icons[row.key]}">${row.icon}</span>${translate(row.key)}</span></td><td>${row.market}</td><td>${currency(row.min)}</td><td>${currency(row.max)}</td><td class="modal-price">${currency(row.modal)}</td><td><span class="trend-bars ${row.trend === 'down' ? 'down' : ''}">${bars}</span></td></tr>`;
+    return `<tr class="clickable-row ${selectedClass}" data-crop-key="${row.key}"><td><span class="commodity-cell"><span class="table-commodity ${icons[row.key] || 'onion'}">${row.icon}</span>${translate(row.key)}</span></td><td>${row.market}</td><td>${currency(row.min)}</td><td>${currency(row.max)}</td><td class="modal-price">${currency(row.modal)}</td><td><span class="trend-bars ${row.trend === 'down' ? 'down' : ''}">${bars}</span></td></tr>`;
   }).join('');
   document.querySelector('#market-count').textContent = `${matches.length} ${translate('cropsCount')}`;
   document.querySelector('#market-empty').hidden = matches.length > 0;
   body.closest('table').hidden = matches.length === 0;
+  const sourceTag = document.querySelector('#market-source-tag');
+  const hintEl = document.querySelector('#market-price-hint');
+  if (sourceTag) {
+    sourceTag.textContent = marketSource === 'msamb-live' ? 'LIVE MSAMB' : marketSource === 'agmarknet-live' ? 'LIVE AGMARKNET' : 'SAMPLE PRICES';
+  }
+  if (hintEl && marketUpdatedAt) {
+    hintEl.textContent = `₹ / quintal · MSAMB APMC (${marketUpdatedAt})`;
+  }
   updateTrendChart(activeCropKey);
+}
+
+function updateMandiDropdown() {
+  const select = document.querySelector('#mandi-filter');
+  if (!select) return;
+  const current = select.value;
+  const uniqueMarkets = [...new Set(marketRows.map((r) => r.market))].sort();
+  select.innerHTML = `<option value="all">${translate('allMarkets')}</option>`
+    + uniqueMarkets.map((m) => `<option>${m}</option>`).join('');
+  if ([...select.options].some((o) => o.value === current)) select.value = current;
+}
+
+async function loadLiveMarkets() {
+  try {
+    const res = await fetch('/api/market/prices');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.prices) && data.prices.length) {
+      marketRows = data.prices;
+      marketSource = data.source || 'demo-reference';
+      marketUpdatedAt = data.updatedAt || '';
+      updateMandiDropdown();
+      renderMarkets();
+    }
+  } catch { /* keep fallback */ }
 }
 
 function renderBuyers() {
@@ -200,7 +236,7 @@ export function initMarket(showToast) {
     renderMarkets();
   });
   document.querySelector('#market-ai-btn')?.addEventListener('click', async () => {
-    const row = demoMarkets.find((item) => item.key === activeCropKey) || demoMarkets[0];
+    const row = marketRows.find((item) => item.key === activeCropKey) || marketRows[0];
     const aiBox = document.querySelector('#market-ai-box');
     const btn = document.querySelector('#market-ai-btn');
     if (!row || !aiBox || !btn) return;
@@ -236,6 +272,7 @@ export function initMarket(showToast) {
   renderMarkets();
   renderBuyers();
   renderEnquiries();
+  loadLiveMarkets();
   const modal = createEnquiryModal(showToast);
   document.querySelector('#buyer-grid').addEventListener('click', (event) => {
     const button = event.target.closest('[data-enquiry]');
