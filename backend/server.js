@@ -8,6 +8,7 @@ import soilRouter from './routes/soil.js';
 import cropRouter from './routes/crop.js';
 import marketRouter from './routes/market.js';
 import weatherRouter from './routes/weather.js';
+import notificationsRouter from './routes/notifications.js';
 
 const currentFile = fileURLToPath(import.meta.url);
 const currentDirectory = path.dirname(currentFile);
@@ -42,6 +43,7 @@ app.use('/api/soil', soilRouter);
 app.use('/api/crop', cropRouter);
 app.use('/api/market', marketRouter);
 app.use('/api/weather', weatherRouter);
+app.use('/api/notifications', notificationsRouter);
 app.use(express.static(frontendDirectory));
 app.get('*', (_request, response) => response.sendFile(path.join(frontendDirectory, 'index.html')));
 

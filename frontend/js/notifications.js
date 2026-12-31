@@ -37,14 +37,78 @@ export async function requestMobileAlertPermission() {
     }
   }
   if (!('Notification' in window)) return false;
-  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'granted') {
+    subscribeWebPush().catch(() => { /* optional */ });
+    return true;
+  }
   if (Notification.permission === 'denied') return false;
   try {
     const perm = await Notification.requestPermission();
-    return perm === 'granted';
+    if (perm === 'granted') {
+      subscribeWebPush().catch(() => { /* optional */ });
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i += 1) outputArray[i] = rawData.charCodeAt(i);
+  return outputArray;
+}
+
+export async function subscribeWebPush() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const keyRes = await fetch('/api/notifications/vapid-public-key');
+    if (!keyRes.ok) return false;
+    const { publicKey } = await keyRes.json();
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey),
+    });
+  }
+  const district = document.querySelector('#weather-location')?.value || 'Nashik, Maharashtra';
+  const token = (() => { try { return localStorage.getItem('bhumiMitra.authToken.v1') || ''; } catch { return ''; } })();
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  await fetch('/api/notifications/subscribe', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ subscription: sub.toJSON(), district }),
+  });
+  return true;
+}
+
+export async function triggerServerLiveNotification() {
+  const district = document.querySelector('#weather-location')?.value || 'Nashik, Maharashtra';
+  await subscribeWebPush().catch(() => false);
+  const res = await fetch('/api/notifications/send-live', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ district }),
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  if (data?.payload) {
+    pushLiveAlert({
+      id: `live-push-${Date.now()}`,
+      kind: 'weather',
+      icon: '🌱',
+      title: data.payload.title,
+      body: data.payload.body,
+      notifyMobile: data.pushed === 0,
+    });
+  }
+  return data;
 }
 
 export async function sendMobileNotification({ title, body, tag = 'bhumi-mitra-alert', force = false }) {

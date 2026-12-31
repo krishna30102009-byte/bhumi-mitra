@@ -5,7 +5,7 @@ import { initMarket } from './market.js';
 import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
 import { apiRequest, getAuthToken, setAuthToken } from './api.js';
-import { renderNotificationPanel, requestMobileAlertPermission, sendMobileNotification } from './notifications.js';
+import { renderNotificationPanel, requestMobileAlertPermission, triggerServerLiveNotification } from './notifications.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
 let toastTimer;
@@ -399,13 +399,8 @@ function initProfile(authModal) {
       showToast(translate('mobileAlertsBlocked'), 'error');
       return;
     }
-    const sent = await sendMobileNotification({
-      title: '🌱 Bhumi Mitra',
-      body: translate('testAlertBody'),
-      tag: `test-${Date.now()}`,
-      force: true,
-    });
-    showToast(sent ? translate('testAlertSent') : translate('mobileAlertsBlocked'), sent ? '' : 'error');
+    const result = await triggerServerLiveNotification();
+    showToast(result?.ok ? translate('testAlertSent') : translate('mobileAlertsBlocked'), result?.ok ? '' : 'error');
   });
   document.querySelector('#reset-demo-btn')?.addEventListener('click', () => {
     try {

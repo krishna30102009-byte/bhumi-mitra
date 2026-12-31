@@ -30,6 +30,21 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('push', (event) => {
+  let data = { title: '🌱 Bhumi Mitra', body: 'Open Bhumi Mitra for your latest farm update.', url: './#dashboard' };
+  try {
+    if (event.data) data = { ...data, ...event.data.json() };
+  } catch { /* ignore */ }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: './assets/icon.svg',
+      badge: './assets/icon.svg',
+      data: { url: data.url || './#dashboard' },
+    }),
+  );
+});
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(
