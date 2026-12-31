@@ -53,7 +53,7 @@ export async function apiRequest(url, options = {}) {
     response = await fetch(targetUrl, {
       ...options,
       headers,
-      signal: options.signal || AbortSignal.timeout(25000),
+      signal: options.signal || AbortSignal.timeout(38000),
     });
   } catch (networkErr) {
     const base = getApiBaseUrl() || window.location.origin;

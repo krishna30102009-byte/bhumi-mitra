@@ -21,9 +21,17 @@ async function requestGeminiModel(model, apiKey, bodyPayload) {
   return fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(12000),
     body: JSON.stringify(bodyPayload),
   });
+}
+
+function parseGeminiJson(rawText) {
+  const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  const slice = start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned;
+  return JSON.parse(slice);
 }
 
 export async function callGeminiJson({ prompt, imageMimeType = '', imageBase64 = '', language = 'en' }) {
@@ -67,24 +75,22 @@ export async function callGeminiJson({ prompt, imageMimeType = '', imageBase64 =
   let lastBody = '';
 
   for (const model of FALLBACK_MODELS) {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
       const response = await requestGeminiModel(model, apiKey, bodyPayload);
       if (response.ok) {
         const json = await response.json();
         const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
         if (!rawText) throw new Error('Gemini returned an empty response.');
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        return JSON.parse(cleaned);
+        return parseGeminiJson(rawText);
       }
 
       lastStatus = response.status;
       lastBody = await response.text().catch(() => '');
-      const isTransient = response.status === 503 || response.status === 429;
-      if (isTransient && attempt === 0) {
-        await sleep(1000);
-        continue;
+      if (response.status === 503 || response.status === 429) {
+        await sleep(500);
       }
-      break;
+    } catch (err) {
+      if (err?.name === 'TimeoutError') lastStatus = 504;
     }
   }
 
