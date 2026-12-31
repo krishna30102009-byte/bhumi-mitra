@@ -457,17 +457,24 @@ function initAppUpdates(showToast) {
     applyBtn.disabled = true;
     applyBtn.textContent = translate('updatingApp');
     try {
-      await apiRequest('/api/updates/apply', { method: 'POST' }).catch(() => null);
+      await apiRequest('/api/updates/apply', { method: 'POST' });
       if ('caches' in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
       if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update().catch(() => {});
         if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
       showToast(translate('updateAppliedReload'));
-      window.setTimeout(() => window.location.reload(), 900);
+      // Wait briefly for backend --watch restart if backend files changed, then reload.
+      for (let i = 0; i < 8; i += 1) {
+        await new Promise((r) => setTimeout(r, 400));
+        const ok = await fetch('/api/health').then((r) => r.ok).catch(() => false);
+        if (ok) break;
+      }
+      window.location.reload();
     } catch (err) {
       applyBtn.disabled = false;
       applyBtn.textContent = translate('updateNow');

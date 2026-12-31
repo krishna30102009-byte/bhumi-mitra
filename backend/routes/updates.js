@@ -71,7 +71,15 @@ router.get('/check', async (_request, response) => {
 
 router.post('/apply', async (_request, response) => {
   try {
+    const beforePkg = fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8');
     await runGit(['pull', '--ff-only', 'origin', GITHUB_BRANCH]);
+    const afterPkg = fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8');
+    if (beforePkg !== afterPkg) {
+      await execFileAsync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['install', '--no-audit', '--no-fund'], {
+        cwd: repoRoot,
+        timeout: 60000,
+      });
+    }
     const local = await getLocalInfo();
     return response.json({
       ok: true,
