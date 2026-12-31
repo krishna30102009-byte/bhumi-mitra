@@ -1,8 +1,9 @@
-const CACHE_NAME = 'bhumi-mitra-shell-v3';
+const CACHE_NAME = 'bhumi-mitra-shell-v4';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './assets/bhumi-mitra-icon.jpg',
   './assets/icon.svg',
   './css/style.css',
   './js/api.js',
@@ -44,8 +45,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: './assets/icon.svg',
-      badge: './assets/icon.svg',
+      icon: './assets/bhumi-mitra-icon.jpg',
+      badge: './assets/bhumi-mitra-icon.jpg',
       data: { url: data.url || './#dashboard' },
     }),
   );

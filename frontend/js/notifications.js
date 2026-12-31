@@ -161,15 +161,15 @@ export async function sendMobileNotification({ title, body, tag = 'bhumi-mitra-a
       if (reg?.showNotification) {
         await reg.showNotification(title, {
           body,
-          icon: './assets/icon.svg',
-          badge: './assets/icon.svg',
+          icon: './assets/bhumi-mitra-icon.jpg',
+          badge: './assets/bhumi-mitra-icon.jpg',
           tag,
         });
         if (tag) markSent(tag);
         return true;
       }
     }
-    new Notification(title, { body, icon: './assets/icon.svg', tag });
+    new Notification(title, { body, icon: './assets/bhumi-mitra-icon.jpg', tag });
     if (tag) markSent(tag);
     return true;
   } catch {
