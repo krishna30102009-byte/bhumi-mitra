@@ -161,7 +161,7 @@ function renderEnquiries() {
   }
   container.innerHTML = items.map((item) => {
     const dateLabel = item.date || (item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '');
-    return `<div class="history-item"><div><strong>${item.buyer}</strong><small>${item.message} · ${dateLabel}</small></div><span class="fit-pill">${translate('statusSample')}</span></div>`;
+    return `<div class="history-item"><div><strong>${item.buyer}</strong><small>${item.message} · ${dateLabel}</small></div><span class="fit-pill">${translate('statusSent')}</span></div>`;
   }).join('');
 }
 
