@@ -86,7 +86,7 @@ async function fetchOneMsambCrop(meta) {
       'X-Requested-With': 'XMLHttpRequest',
       Referer: 'https://www.msamb.com/ApmcDetail/APMCPriceInformation',
     },
-    signal: AbortSignal.timeout(7000),
+    signal: AbortSignal.timeout(12000),
   });
   if (!res.ok) return null;
   const html = await res.text();
@@ -138,10 +138,15 @@ export async function fetchLiveMsambPrices(forceRefresh = false) {
     return { prices: cachedMsamb.data, updatedAt: cachedMsamb.updatedAt, fetchedAt: cachedMsamb.fetchedAt, cached: true };
   }
 
-  const settled = await Promise.allSettled(MSAMB_CROPS.map((meta) => fetchOneMsambCrop(meta)));
-  const prices = settled
-    .filter((r) => r.status === 'fulfilled' && r.value)
-    .map((r) => r.value);
+  const prices = [];
+  const batchSize = 3;
+  for (let i = 0; i < MSAMB_CROPS.length; i += batchSize) {
+    const batch = MSAMB_CROPS.slice(i, i + batchSize);
+    const settled = await Promise.allSettled(batch.map((meta) => fetchOneMsambCrop(meta)));
+    for (const r of settled) {
+      if (r.status === 'fulfilled' && r.value) prices.push(r.value);
+    }
+  }
 
   if (!prices.length) return null;
 
