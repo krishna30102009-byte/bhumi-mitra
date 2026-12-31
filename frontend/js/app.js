@@ -596,6 +596,23 @@ function initLanguage(navigation, weather, market, cropHealth, soil) {
   });
 }
 
+function initSplash3d() {
+  const splash = document.querySelector('#splash-3d');
+  if (!splash) return;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const dismiss = () => {
+    splash.classList.add('is-leaving');
+    window.setTimeout(() => splash.remove(), 580);
+  };
+  if (reduced) {
+    splash.remove();
+    return;
+  }
+  window.setTimeout(dismiss, 1450);
+  splash.addEventListener('click', dismiss);
+}
+
+initSplash3d();
 const navigation = initNavigation();
 const weather = initWeather(showToast);
 const market = initMarket(showToast);

@@ -108,3 +108,122 @@ html,body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 input,textarea,select{user-select:text;-webkit-user-select:text}
 img{-webkit-user-drag:none}
+
+/* Smooth 3D Opening Animation */
+.splash-3d{
+  position:fixed;
+  inset:0;
+  z-index:200;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 50% 35%, #2f6c4b 0%, #1c442f 65%, #132f20 100%);
+  perspective:1100px;
+  overflow:hidden;
+  transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1), visibility .55s;
+}
+.splash-3d.is-leaving{
+  opacity:0;
+  transform:scale(1.06);
+  visibility:hidden;
+  pointer-events:none;
+}
+.splash-3d-stage{
+  position:relative;
+  transform-style:preserve-3d;
+  display:grid;
+  place-items:center;
+}
+.splash-3d-halo{
+  position:absolute;
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(164,227,150,.32) 0%, rgba(164,227,150,0) 70%);
+  transform:translateZ(-60px);
+  animation:splashHalo 1.5s cubic-bezier(.22,1,.36,1) forwards;
+}
+.splash-3d-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  padding:32px 38px;
+  border-radius:28px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 32px 80px rgba(8,24,15,.45);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transform-style:preserve-3d;
+  animation:splashCard3d 1.05s cubic-bezier(.22,1,.36,1) forwards;
+}
+.splash-3d-emblem{
+  width:72px;
+  height:72px;
+  border-radius:22px;
+  background:linear-gradient(145deg, #f3faf0 0%, #d5ecd0 100%);
+  display:grid;
+  place-items:center;
+  box-shadow:0 16px 34px rgba(10,30,18,.35);
+  transform:translateZ(36px);
+  animation:splashLeafFloat 1.2s cubic-bezier(.22,1,.36,1) forwards;
+}
+.splash-3d-emblem svg{width:40px;height:40px;fill:none;stroke:#204e37;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.splash-3d-title{
+  font-family:'Manrope',sans-serif;
+  font-size:28px;
+  font-weight:800;
+  letter-spacing:-.03em;
+  color:#ffffff;
+  transform:translateZ(24px);
+}
+.splash-3d-title span{color:#a8e69a}
+.splash-3d-tag{
+  font-size:12px;
+  font-weight:500;
+  color:rgba(237,245,235,.85);
+  text-align:center;
+  transform:translateZ(16px);
+}
+.splash-3d-bar{
+  width:120px;
+  height:3px;
+  border-radius:999px;
+  background:rgba(255,255,255,.16);
+  overflow:hidden;
+  margin-top:4px;
+  transform:translateZ(12px);
+}
+.splash-3d-bar i{
+  display:block;
+  width:100%;
+  height:100%;
+  background:linear-gradient(90deg, #9be28b, #f1fbe9);
+  transform-origin:left center;
+  animation:splashBar 1.35s cubic-bezier(.22,1,.36,1) forwards;
+}
+.app-shell{animation:appReveal3d .75s cubic-bezier(.22,1,.36,1) both}
+@keyframes splashCard3d{
+  0%{opacity:0;transform:rotateX(28deg) rotateY(-22deg) translateZ(-120px) scale(.84)}
+  60%{opacity:1;transform:rotateX(-4deg) rotateY(4deg) translateZ(18px) scale(1.02)}
+  100%{opacity:1;transform:rotateX(0deg) rotateY(0deg) translateZ(0) scale(1)}
+}
+@keyframes splashLeafFloat{
+  0%{transform:translateZ(10px) rotateY(-35deg) scale(.75)}
+  100%{transform:translateZ(36px) rotateY(0deg) scale(1)}
+}
+@keyframes splashHalo{
+  0%{opacity:0;transform:translateZ(-80px) scale(.6)}
+  100%{opacity:1;transform:translateZ(-60px) scale(1.1)}
+}
+@keyframes splashBar{
+  0%{transform:scaleX(0)}
+  100%{transform:scaleX(1)}
+}
+@keyframes appReveal3d{
+  0%{opacity:0;transform:scale(.985)}
+  100%{opacity:1;transform:scale(1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .splash-3d,.splash-3d-card,.splash-3d-emblem,.splash-3d-halo,.splash-3d-bar i,.app-shell{animation:none!important;transition:none!important}
+}
