@@ -1,7 +1,7 @@
 import { cropDemoResults } from './data.js';
 import { getLanguage, translate } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
-import { speakText } from './voice.js';
+import { explainAndSpeak } from './voice.js';
 
 const HISTORY_KEY = 'bhumiMitra.cropHistory.v1';
 
@@ -230,9 +230,16 @@ export function initCropHealth(showToast) {
         items.unshift({ crop: cropType, fileName: selectedFile.name, diagnosis: data.result.disease, date: new Date().toLocaleDateString() });
         saveHistory(items);
       }
-      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', (event) => {
     if (!lastAiResult) return;
-    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+    const summary = `Crop: ${lastCropName}. Condition: ${lastAiResult.disease}. Severity: ${lastAiResult.severity}. Symptoms: ${lastAiResult.symptoms}. Recommended care: ${(lastAiResult.care || []).join('. ')}`;
+    explainAndSpeak({
+      topic: `${lastCropName} Crop Health`,
+      summary,
+      fallbackText: `${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`,
+      button: event.currentTarget,
+      showToast,
+    });
   });
   document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
     if (!lastAiResult) return;
@@ -260,9 +267,16 @@ export function initCropHealth(showToast) {
   const syncFromServer = async () => {
     if (!getAuthToken()) {
       serverScans = null;
-      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', (event) => {
     if (!lastAiResult) return;
-    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+    const summary = `Crop: ${lastCropName}. Condition: ${lastAiResult.disease}. Severity: ${lastAiResult.severity}. Symptoms: ${lastAiResult.symptoms}. Recommended care: ${(lastAiResult.care || []).join('. ')}`;
+    explainAndSpeak({
+      topic: `${lastCropName} Crop Health`,
+      summary,
+      fallbackText: `${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`,
+      button: event.currentTarget,
+      showToast,
+    });
   });
   document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
     if (!lastAiResult) return;
@@ -278,9 +292,16 @@ export function initCropHealth(showToast) {
     try {
       const data = await apiRequest('/api/crop/scans');
       serverScans = data.scans || [];
-      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', (event) => {
     if (!lastAiResult) return;
-    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+    const summary = `Crop: ${lastCropName}. Condition: ${lastAiResult.disease}. Severity: ${lastAiResult.severity}. Symptoms: ${lastAiResult.symptoms}. Recommended care: ${(lastAiResult.care || []).join('. ')}`;
+    explainAndSpeak({
+      topic: `${lastCropName} Crop Health`,
+      summary,
+      fallbackText: `${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`,
+      button: event.currentTarget,
+      showToast,
+    });
   });
   document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
     if (!lastAiResult) return;
@@ -293,9 +314,16 @@ export function initCropHealth(showToast) {
   renderHistory();
     } catch {
       serverScans = null;
-      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', (event) => {
     if (!lastAiResult) return;
-    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+    const summary = `Crop: ${lastCropName}. Condition: ${lastAiResult.disease}. Severity: ${lastAiResult.severity}. Symptoms: ${lastAiResult.symptoms}. Recommended care: ${(lastAiResult.care || []).join('. ')}`;
+    explainAndSpeak({
+      topic: `${lastCropName} Crop Health`,
+      summary,
+      fallbackText: `${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`,
+      button: event.currentTarget,
+      showToast,
+    });
   });
   document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
     if (!lastAiResult) return;
@@ -309,9 +337,16 @@ export function initCropHealth(showToast) {
     }
   };
 
-  document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+  document.querySelector('#crop-listen-btn')?.addEventListener('click', (event) => {
     if (!lastAiResult) return;
-    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+    const summary = `Crop: ${lastCropName}. Condition: ${lastAiResult.disease}. Severity: ${lastAiResult.severity}. Symptoms: ${lastAiResult.symptoms}. Recommended care: ${(lastAiResult.care || []).join('. ')}`;
+    explainAndSpeak({
+      topic: `${lastCropName} Crop Health`,
+      summary,
+      fallbackText: `${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`,
+      button: event.currentTarget,
+      showToast,
+    });
   });
   document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
     if (!lastAiResult) return;
@@ -325,9 +360,16 @@ export function initCropHealth(showToast) {
   return {
     refresh: () => {
       updateStatus(statusKey);
-      document.querySelector('#crop-listen-btn')?.addEventListener('click', () => {
+      document.querySelector('#crop-listen-btn')?.addEventListener('click', (event) => {
     if (!lastAiResult) return;
-    speakText(`${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`);
+    const summary = `Crop: ${lastCropName}. Condition: ${lastAiResult.disease}. Severity: ${lastAiResult.severity}. Symptoms: ${lastAiResult.symptoms}. Recommended care: ${(lastAiResult.care || []).join('. ')}`;
+    explainAndSpeak({
+      topic: `${lastCropName} Crop Health`,
+      summary,
+      fallbackText: `${lastAiResult.disease}. ${lastAiResult.symptoms} ${(lastAiResult.care || []).join('. ')}`,
+      button: event.currentTarget,
+      showToast,
+    });
   });
   document.querySelector('#crop-ask-followup-btn')?.addEventListener('click', () => {
     if (!lastAiResult) return;

@@ -6,7 +6,7 @@ import { initCropHealth } from './cropHealth.js';
 import { initSoil } from './soil.js';
 import { apiRequest, apiUrl, getAuthToken, setAuthToken } from './api.js';
 import { renderNotificationPanel, loadInitialLiveAlert, requestMobileAlertPermission, triggerServerLiveNotification } from './notifications.js';
-import { speakText, startVoiceCapture } from './voice.js';
+import { explainAndSpeak, speakText, startVoiceCapture } from './voice.js';
 
 const PROFILE_KEY = 'bhumiMitra.demoProfile.v1';
 let toastTimer;
@@ -565,7 +565,6 @@ function initSearch(navigation, market) {
     }
     if (spoken) {
       showToast(`${translate('voiceHeard')} ${cleaned}`);
-      speakText(cleaned);
     }
     search.value = '';
   };
@@ -721,8 +720,14 @@ function initAiAssistant() {
       });
       answerBox.className = 'ai-insight-box';
       answerBox.innerHTML = `<strong>${translate('aiBadge')}</strong><p>${data.answer} ${data.actionTip}</p><small>${data.disclaimer}</small><div class="ai-followup-bar"><button type="button" class="outline-button compact-button" id="ai-chat-listen">🔊 ${translate('listenAnswer')}</button></div>`;
-      answerBox.querySelector('#ai-chat-listen')?.addEventListener('click', () => {
-        speakText(`${data.answer} ${data.actionTip}`);
+      answerBox.querySelector('#ai-chat-listen')?.addEventListener('click', (event) => {
+        explainAndSpeak({
+          topic: 'Farming Advisory',
+          summary: `Question: ${question}. Answer: ${data.answer}. Next step: ${data.actionTip}`,
+          fallbackText: `${data.answer} ${data.actionTip}`,
+          button: event.currentTarget,
+          showToast,
+        });
       });
     } catch (err) {
       answerBox.className = 'ai-insight-box ai-insight-warn';

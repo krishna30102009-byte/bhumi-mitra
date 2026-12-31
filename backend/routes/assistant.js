@@ -54,4 +54,49 @@ Return JSON with these exact keys:
   }
 });
 
+router.post('/explain', optionalAuth, async (request, response) => {
+  const topic = String(request.body?.topic || 'Farm update').trim().slice(0, 120);
+  const summary = String(request.body?.summary || '').trim().slice(0, 1500);
+  const district = String(request.body?.district || request.farmer?.district || 'Maharashtra').trim();
+  const language = String(request.body?.language || 'en').trim();
+
+  if (!summary) {
+    return response.status(400).json({ error: 'Nothing to explain yet.' });
+  }
+  if (!isGeminiConfigured()) {
+    return response.status(503).json({
+      error: 'Gemini AI is not configured on the server (missing GEMINI_API_KEY).',
+      code: 'GEMINI_NOT_CONFIGURED',
+    });
+  }
+
+  try {
+    const ai = await callGeminiJson({
+      language,
+      prompt: `You are a senior, respectful Maharashtra Krishi Vigyan Kendra (KVK) agricultural advisor speaking directly to a farmer in ${district}.
+Topic: ${topic}
+Data / AI Result to explain:
+${summary}
+
+Write a warm, professional, easy-to-follow spoken explanation (3-5 natural sentences) as if you are speaking to the farmer in person:
+- Greet briefly (e.g., Namaskar / नमस्कार), explain clearly what this result means for their crop/soil/market, why it matters, and the safest practical next step.
+- Do NOT use bullet points, markdown, asterisks, emojis, or robotic labels — write smooth natural speech.
+Return JSON with this exact key:
+{
+  "spokenScript": "natural spoken explanation in the requested language"
+}`,
+    });
+
+    return response.json({
+      analysisSource: 'gemini-ai',
+      spokenScript: String(ai.spokenScript || ''),
+    });
+  } catch (err) {
+    return response.status(502).json({
+      error: err.message || 'Could not prepare explanation.',
+      code: err.code || 'GEMINI_ERROR',
+    });
+  }
+});
+
 export default router;

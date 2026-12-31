@@ -1,4 +1,5 @@
 import { getLanguage, translate } from './language.js';
+import { apiRequest } from './api.js';
 
 const SPEECH_LANGS = {
   en: 'en-IN',
@@ -19,17 +20,56 @@ export function stopSpeaking() {
   }
 }
 
+function pickBestVoice(targetLang) {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const exact = voices.find((v) => v.lang?.toLowerCase() === targetLang.toLowerCase());
+  if (exact) return exact;
+  const prefix = targetLang.split('-')[0].toLowerCase();
+  return voices.find((v) => v.lang?.toLowerCase().startsWith(prefix)) || null;
+}
+
 export function speakText(text) {
   if (!('speechSynthesis' in window) || !text) return false;
   try {
     window.speechSynthesis.cancel();
+    const targetLang = SPEECH_LANGS[getLanguage()] || 'en-IN';
     const utterance = new SpeechSynthesisUtterance(String(text));
-    utterance.lang = SPEECH_LANGS[getLanguage()] || 'en-IN';
-    utterance.rate = 0.96;
+    utterance.lang = targetLang;
+    const voice = pickBestVoice(targetLang);
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.94;
+    utterance.pitch = 1.0;
     window.speechSynthesis.speak(utterance);
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function explainAndSpeak({ topic, summary, fallbackText, button, showToast }) {
+  if (!summary && !fallbackText) return;
+  if (button) button.disabled = true;
+  try {
+    const district = document.querySelector('#profile-district')?.value.trim() || 'Maharashtra';
+    const data = await apiRequest('/api/assistant/explain', {
+      method: 'POST',
+      body: JSON.stringify({
+        topic,
+        summary: summary || fallbackText,
+        district,
+        language: getLanguage(),
+      }),
+    });
+    const script = data?.spokenScript || fallbackText;
+    if (script) {
+      speakText(script);
+      if (showToast) showToast(translate('explainingAloud'));
+    }
+  } catch {
+    if (fallbackText) speakText(fallbackText);
+  } finally {
+    if (button) button.disabled = false;
   }
 }
 

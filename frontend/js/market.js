@@ -2,7 +2,7 @@ import { demoMarkets, demoBuyers } from './data.js';
 import { getLanguage, translate, translateIn } from './language.js';
 import { apiRequest, apiUrl, getAuthToken } from './api.js';
 import { pushLiveAlert } from './notifications.js';
-import { speakText } from './voice.js';
+import { explainAndSpeak } from './voice.js';
 
 const icons = {
   onion: 'onion', grapes: 'grape', tomato: 'tomato', wheat: 'wheat', cotton: 'cotton', soybean: 'soy',
@@ -275,8 +275,14 @@ export function initMarket(showToast) {
       aiBox.className = 'ai-insight-box';
       const dirKey = data.direction === 'increasing' ? 'trendIncreasing' : data.direction === 'decreasing' ? 'trendDecreasing' : 'trendStable';
       aiBox.innerHTML = `<strong>${translate('aiBadge')} · ${translate(dirKey)} (${data.percentChange >= 0 ? '+' : ''}${data.percentChange}%)</strong><p>${data.analysis} ${data.sellingTip}</p><small>${data.disclaimer}</small><div class="ai-followup-bar"><button type="button" class="outline-button compact-button" data-market-listen>🔊 ${translate('listenAnswer')}</button><button type="button" class="outline-button compact-button" data-market-followup>🎙 ${translate('askGeminiFollowup')}</button></div>`;
-      aiBox.querySelector('[data-market-listen]')?.addEventListener('click', () => {
-        speakText(`${data.analysis} ${data.sellingTip}`);
+      aiBox.querySelector('[data-market-listen]')?.addEventListener('click', (event) => {
+        explainAndSpeak({
+          topic: `${row.crop} Mandi Price Trend`,
+          summary: `Crop: ${row.crop}, Market: ${row.market}, Modal price: ₹${row.modal}/qtl, 7-day change: ${data.percentChange}% (${data.direction}). Analysis: ${data.analysis}. Selling advice: ${data.sellingTip}`,
+          fallbackText: `${data.analysis} ${data.sellingTip}`,
+          button: event.currentTarget,
+          showToast,
+        });
       });
       aiBox.querySelector('[data-market-followup]')?.addEventListener('click', () => {
         window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {

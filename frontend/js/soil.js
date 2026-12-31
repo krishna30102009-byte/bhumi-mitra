@@ -1,6 +1,6 @@
 import { getLanguage, translate } from './language.js';
 import { apiRequest, getAuthToken } from './api.js';
-import { speakText } from './voice.js';
+import { explainAndSpeak } from './voice.js';
 
 const SOIL_KEY = 'bhumiMitra.soilReport.v1';
 const soilLabels = {
@@ -96,8 +96,14 @@ export function initSoil(showToast) {
         noticeEl.className = 'ai-insight-box';
         const recNames = (analysis.recommendations || []).map((r) => r.crop).join(', ');
         noticeEl.innerHTML = `<strong>${analysis.summary}</strong><p>${analysis.fertilizerTip}</p><small>${analysis.disclaimer}</small><div class="ai-followup-bar"><button type="button" class="outline-button compact-button" data-soil-listen>🔊 ${translate('listenAnswer')}</button><button type="button" class="outline-button compact-button" data-soil-followup>🎙 ${translate('askGeminiFollowup')}</button></div>`;
-        noticeEl.querySelector('[data-soil-listen]')?.addEventListener('click', () => {
-          speakText(`${analysis.summary} ${analysis.fertilizerTip}`);
+        noticeEl.querySelector('[data-soil-listen]')?.addEventListener('click', (event) => {
+          explainAndSpeak({
+            topic: 'Soil Health & Crop Plan',
+            summary: `Soil: ${soilType}, pH: ${ph || 'not provided'}, N: ${n || 'not provided'}, P: ${p || 'not provided'}, K: ${k || 'not provided'}. Summary: ${analysis.summary}. Fertilizer guidance: ${analysis.fertilizerTip}. Recommended crops: ${recNames}.`,
+            fallbackText: `${analysis.summary} ${analysis.fertilizerTip}`,
+            button: event.currentTarget,
+            showToast,
+          });
         });
         noticeEl.querySelector('[data-soil-followup]')?.addEventListener('click', () => {
           window.dispatchEvent(new CustomEvent('bhumi:open-ai-chat', {
