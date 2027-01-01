@@ -209,11 +209,33 @@ describe('Bhumi Mitra Full-Stack Verification Suite', () => {
     assert.equal((await getEnq.json()).enquiries.length, 1);
   });
 
-  it('7. Weather, push notifications, updates check, and admin stats respond cleanly', async () => {
-    const weatherRes = await fetch(`${baseUrl}/api/weather?district=Nashik,%20Maharashtra`);
+  it('7. Weather (Open-Meteo live + geocoding + cache), push notifications, updates check, and admin stats respond cleanly', async () => {
+    const weatherRes = await fetch(`${baseUrl}/api/weather?district=Nashik,%20Maharashtra&refresh=1`);
     assert.equal(weatherRes.status, 200);
     const weatherData = await weatherRes.json();
+    assert.equal(weatherData.source, 'open-meteo-live');
+    assert.equal(weatherData.cached, false);
     assert.equal(weatherData.weather.forecast.length, 7);
+    assert.equal(weatherData.weather.hourly.length, 12);
+    assert.ok(typeof weatherData.weather.temp === 'number');
+    assert.ok(typeof weatherData.weather.feelsLike === 'number');
+    assert.ok(typeof weatherData.weather.humidity === 'number');
+    assert.ok(weatherData.weather.sunrise && weatherData.weather.sunset);
+    assert.ok(weatherData.weather.bestWindow);
+
+    // Second request should be served from cache
+    const cachedRes = await fetch(`${baseUrl}/api/weather?district=Nashik,%20Maharashtra`);
+    assert.equal(cachedRes.status, 200);
+    assert.equal((await cachedRes.json()).cached, true);
+
+    // Open-Meteo Geocoding API search
+    const geoRes = await fetch(`${baseUrl}/api/weather/search?q=Satara`);
+    assert.equal(geoRes.status, 200);
+    const geoData = await geoRes.json();
+    assert.equal(geoData.source, 'open-meteo-geocoding');
+    assert.ok(geoData.results.length > 0);
+    assert.ok(typeof geoData.results[0].lat === 'number');
+    assert.ok(typeof geoData.results[0].lon === 'number');
 
     const vapidRes = await fetch(`${baseUrl}/api/notifications/vapid-public-key`);
     assert.equal(vapidRes.status, 200);

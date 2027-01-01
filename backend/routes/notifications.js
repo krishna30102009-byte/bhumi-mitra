@@ -4,6 +4,7 @@ import { db } from '../db/database.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { districtWeather } from '../../frontend/js/data.js';
 import { fetchLiveMsambPrices } from '../utils/msamb.js';
+import { fetchOpenMeteoLive } from './weather.js';
 
 const require = createRequire(import.meta.url);
 const webpush = require('web-push');
@@ -41,17 +42,15 @@ async function buildLiveAlertPayload(district = 'Nashik, Maharashtra') {
   let humidity = base.humidity;
   let rainChance = base.rainChance;
   let windSpeed = base.windSpeed;
+  let sprayNote = rainChance >= 45 ? 'Pause spraying (rain risk)' : 'Good spray window 8-11 AM';
 
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${base.coords.lat}&longitude=${base.coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1`;
-    const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
-    if (r.ok) {
-      const json = await r.json();
-      temp = Math.round(Number(json.current?.temperature_2m ?? temp));
-      humidity = Math.round(Number(json.current?.relative_humidity_2m ?? humidity));
-      windSpeed = Math.round(Number(json.current?.wind_speed_10m ?? windSpeed));
-      rainChance = Number(json.daily?.precipitation_probability_max?.[0] ?? rainChance);
-    }
+    const live = await fetchOpenMeteoLive(base.coords.lat, base.coords.lon, district);
+    temp = live.temp;
+    humidity = live.humidity;
+    windSpeed = live.windSpeed;
+    rainChance = live.rainChance;
+    sprayNote = live.bestWindow === 'Pause spraying today' ? 'Pause spraying (rain/wind risk)' : `Spray window ${live.bestWindow}`;
   } catch { /* use base fallback */ }
 
   let marketLine = 'Check MSAMB APMC rates in Market tab';
@@ -66,7 +65,6 @@ async function buildLiveAlertPayload(district = 'Nashik, Maharashtra') {
   } catch { /* keep fallback */ }
 
   const city = district.split(',')[0];
-  const sprayNote = rainChance >= 45 ? 'Pause spraying (rain risk)' : 'Good spray window 8-11 AM';
   return {
     title: `🌱 Bhumi Mitra · ${city} (${temp}°C, ${rainChance}% rain)`,
     body: `Humidity ${humidity}%, Wind ${windSpeed} km/h · ${sprayNote}. Top Mandi: ${marketLine}.`,
