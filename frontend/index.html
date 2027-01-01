@@ -186,6 +186,27 @@
       </section>
     </div>
 
+    <div class="modal-backdrop update-popup-backdrop" id="update-popup-backdrop" hidden>
+      <section class="auth-modal update-popup" role="dialog" aria-modal="true" aria-labelledby="update-popup-title">
+        <button class="modal-close" id="update-popup-close" aria-label="Close">×</button>
+        <div class="auth-heading">
+          <span class="update-popup-icon" aria-hidden="true">↻</span>
+          <h2 id="update-popup-title" data-i18n="updateAvailableMsg">New update available!</h2>
+          <p id="update-popup-desc" data-i18n="updatePopupSub">A newer version of Bhumi Mitra is ready on GitHub. Update now to get the latest features and fixes.</p>
+        </div>
+        <div class="update-popup-meta">
+          <div><small data-i18n="currentVersionLabel">Current</small><strong id="update-popup-current">—</strong></div>
+          <div><small data-i18n="latestVersionLabel">Latest</small><strong id="update-popup-latest">—</strong></div>
+        </div>
+        <p class="update-popup-notes" id="update-popup-notes" hidden></p>
+        <p class="auth-error" id="update-popup-error" hidden></p>
+        <div class="update-popup-actions">
+          <button type="button" class="outline-button" id="update-popup-later" data-i18n="updateLaterBtn">Later</button>
+          <button type="button" class="primary-button" id="update-popup-apply" data-i18n="updateNow">Update now</button>
+        </div>
+      </section>
+    </div>
+
     <div class="toast-region" id="toast-region" aria-live="polite"></div>
     <div class="modal-backdrop" id="modal-backdrop" hidden><section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="modal-close" id="modal-close" aria-label="Close">×</button><div class="auth-brand"><span class="brand-mark"><img src="./assets/bhumi-mitra-icon.jpg" alt="Bhumi Mitra" /></span><strong>bhumi<span>mitra</span></strong></div><div class="auth-tabs" id="auth-tabs"><button class="auth-tab active" data-auth-tab="login" data-i18n="login">Log in</button><button class="auth-tab" data-auth-tab="signup" data-i18n="signUp">Sign up</button></div><div class="auth-content"><div class="auth-heading"><span class="auth-spark">✦</span><h2 id="auth-title" data-i18n="welcomeBack">Welcome back</h2><p id="auth-intro" data-i18n="demoAuthIntro">Log in with your email and password.</p></div><form id="auth-form"><p class="auth-error" id="auth-error" hidden></p><div class="auth-signup-fields" id="auth-name-field" hidden><label class="input-field"><span data-i18n="fullName">Full name</span><input type="text" id="auth-name" placeholder="Ramesh Patil" /></label><div class="auth-two-col"><label class="input-field"><span data-i18n="phoneNumber">Phone number</span><input type="tel" id="auth-phone" placeholder="+91 98765 43210" /></label><label class="input-field"><span data-i18n="district">District</span><input type="text" id="auth-district" value="Nashik" placeholder="Nashik" /></label></div></div><label class="input-field"><span data-i18n="emailAddress">Email address</span><input type="email" id="auth-email" placeholder="yourname@gmail.com" required /></label><label class="input-field"><span data-i18n="password">Password</span><input type="password" id="auth-password" placeholder="Min 8 chars (letters + numbers)" minlength="8" required /></label><button class="primary-button wide-button" type="submit" id="auth-submit" data-i18n="login">Log in <span>→</span></button><p class="auth-footnote" data-i18n="authDisclaimer">Your account is saved securely on the Bhumi Mitra server.</p></form><form id="auth-verify-form" hidden><p class="auth-error" id="auth-verify-error" hidden></p><p class="auth-dev-code" id="auth-dev-code" hidden></p><label class="input-field"><span data-i18n="verificationCodeLabel">6-digit verification code</span><input type="text" id="auth-verify-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required /></label><button class="primary-button wide-button" type="submit" id="auth-verify-submit" data-i18n="verifyEmailBtn">Verify &amp; continue →</button><div class="auth-verify-actions"><button type="button" class="text-button" id="auth-resend-btn" data-i18n="resendCodeBtn">Resend code</button><button type="button" class="text-button" id="auth-back-btn" data-i18n="backToLoginBtn">Back to login</button></div></form><div class="auth-complete" id="auth-complete" hidden><span>✓</span><strong id="auth-complete-title" data-i18n="demoSignedIn">You’re signed in</strong><p id="auth-complete-sub" data-i18n="demoSignedInSub">Your Bhumi Mitra farmer account is active and synced.</p><button class="primary-button wide-button" id="auth-done" data-i18n="backToFarm">Back to your farm →</button></div></div></section></div>
   </body>

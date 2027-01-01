@@ -319,7 +319,20 @@ function initAuthModal() {
   if (isGateActive()) {
     openModal('signup');
   }
-  return { openModal };
+  const syncText = () => {
+    if (!verifyForm.hidden) {
+      document.querySelector('#auth-title').textContent = translate('verifyTitle');
+      const introEl = document.querySelector('#auth-intro');
+      if (introEl && pendingEmail) introEl.textContent = `${translate('verifyIntro')} ${pendingEmail}`;
+      return;
+    }
+    const mode = form.dataset.mode === 'signup' ? 'signup' : 'login';
+    document.querySelector('#auth-title').textContent = translate(mode === 'signup' ? 'signUp' : 'welcomeBack');
+    const introEl = document.querySelector('#auth-intro');
+    if (introEl) introEl.textContent = translate(mode === 'signup' ? 'signupIntro' : 'demoAuthIntro');
+    submitBtn.textContent = `${translate(mode === 'signup' ? 'signUp' : 'login')} →`;
+  };
+  return { openModal, syncText };
 }
 
 async function restoreAuthSession() {
@@ -433,9 +446,92 @@ function initAppUpdates(showToast) {
   const statusEl = document.querySelector('#app-version-status');
   const checkBtn = document.querySelector('#check-update-btn');
   const applyBtn = document.querySelector('#apply-update-btn');
+  const popup = document.querySelector('#update-popup-backdrop');
+  const popupClose = document.querySelector('#update-popup-close');
+  const popupLater = document.querySelector('#update-popup-later');
+  const popupApply = document.querySelector('#update-popup-apply');
+  const popupCurrent = document.querySelector('#update-popup-current');
+  const popupLatest = document.querySelector('#update-popup-latest');
+  const popupNotes = document.querySelector('#update-popup-notes');
+  const popupError = document.querySelector('#update-popup-error');
   if (!checkBtn || !applyBtn) return;
 
+  const DISMISSED_KEY = 'bhumiMitra.dismissedUpdateCommit.v1';
   let swUpdateWaiting = false;
+  let latestUpdateKey = '';
+  let isApplying = false;
+
+  const hidePopup = (dismiss = false) => {
+    if (dismiss && latestUpdateKey) {
+      try { sessionStorage.setItem(DISMISSED_KEY, latestUpdateKey); } catch { /* ignore */ }
+    }
+    if (popup) popup.hidden = true;
+    if (popupError) popupError.hidden = true;
+  };
+
+  const showPopup = (data) => {
+    if (!popup) return;
+    if (popupCurrent) popupCurrent.textContent = `v${data.currentVersion} · ${data.currentCommit}`;
+    if (popupLatest) popupLatest.textContent = data.latestCommit || 'new';
+    if (popupNotes) {
+      if (data.latestMessage) {
+        popupNotes.textContent = data.latestMessage;
+        popupNotes.hidden = false;
+      } else {
+        popupNotes.hidden = true;
+      }
+    }
+    if (popupError) popupError.hidden = true;
+    popup.hidden = false;
+  };
+
+  const applyAppUpdate = async () => {
+    if (isApplying) return;
+    isApplying = true;
+    applyBtn.disabled = true;
+    applyBtn.textContent = translate('updatingApp');
+    if (popupApply) {
+      popupApply.disabled = true;
+      popupApply.textContent = translate('updatingApp');
+    }
+    if (popupError) popupError.hidden = true;
+
+    try {
+      await apiRequest('/api/updates/apply', { method: 'POST' });
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update().catch(() => {});
+        if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      try { sessionStorage.removeItem(DISMISSED_KEY); } catch { /* ignore */ }
+      showToast(translate('updateAppliedReload'));
+      // Wait briefly for backend --watch restart if backend files changed, then reload.
+      for (let i = 0; i < 10; i += 1) {
+        await new Promise((r) => setTimeout(r, 400));
+        const ok = await fetch(apiUrl('/api/health')).then((r) => r.ok).catch(() => false);
+        if (ok) break;
+      }
+      window.location.reload();
+    } catch (err) {
+      isApplying = false;
+      applyBtn.disabled = false;
+      applyBtn.textContent = translate('updateNow');
+      if (popupApply) {
+        popupApply.disabled = false;
+        popupApply.textContent = translate('updateNow');
+      }
+      const msg = err.message || translate('authServerError');
+      if (popup && !popup.hidden && popupError) {
+        popupError.textContent = msg;
+        popupError.hidden = false;
+      }
+      showToast(msg, 'error');
+    }
+  };
 
   const checkUpdates = async (quiet = false) => {
     checkBtn.disabled = true;
@@ -450,16 +546,23 @@ function initAppUpdates(showToast) {
 
       const data = await apiRequest('/api/updates/check');
       const hasUpdate = Boolean(data.updateAvailable || swUpdateWaiting);
+      latestUpdateKey = hasUpdate ? (data.latestCommit || 'sw-update') : '';
+
       if (statusEl) {
         statusEl.textContent = hasUpdate
           ? `${translate('updateAvailableMsg')} (${data.latestCommit}: ${data.latestMessage || ''})`
           : `${translate('upToDateMsg')} (v${data.currentVersion} · ${data.currentCommit})`;
       }
       applyBtn.hidden = !hasUpdate;
-      if (!quiet) {
-        showToast(translate(hasUpdate ? 'updateAvailableMsg' : 'upToDateMsg'));
-      } else if (hasUpdate) {
-        showToast(translate('updateAvailableMsg'));
+
+      if (hasUpdate) {
+        let dismissed = '';
+        try { dismissed = sessionStorage.getItem(DISMISSED_KEY) || ''; } catch { /* ignore */ }
+        if (!quiet || dismissed !== latestUpdateKey) {
+          showPopup(data);
+        }
+      } else if (!quiet) {
+        showToast(translate('upToDateMsg'));
       }
     } catch (err) {
       if (!quiet) showToast(err.message || translate('authServerError'), 'error');
@@ -469,36 +572,17 @@ function initAppUpdates(showToast) {
   };
 
   checkBtn.addEventListener('click', () => checkUpdates(false));
-  applyBtn.addEventListener('click', async () => {
-    applyBtn.disabled = true;
-    applyBtn.textContent = translate('updatingApp');
-    try {
-      await apiRequest('/api/updates/apply', { method: 'POST' });
-      if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
-      }
-      if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration();
-        await reg?.update().catch(() => {});
-        if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      }
-      showToast(translate('updateAppliedReload'));
-      // Wait briefly for backend --watch restart if backend files changed, then reload.
-      for (let i = 0; i < 8; i += 1) {
-        await new Promise((r) => setTimeout(r, 400));
-        const ok = await fetch(apiUrl('/api/health')).then((r) => r.ok).catch(() => false);
-        if (ok) break;
-      }
-      window.location.reload();
-    } catch (err) {
-      applyBtn.disabled = false;
-      applyBtn.textContent = translate('updateNow');
-      showToast(err.message || translate('authServerError'), 'error');
-    }
-  });
+  applyBtn.addEventListener('click', applyAppUpdate);
+  popupApply?.addEventListener('click', applyAppUpdate);
+  popupLater?.addEventListener('click', () => hidePopup(true));
+  popupClose?.addEventListener('click', () => hidePopup(true));
 
+  // Auto-check on startup, every 2 minutes, and whenever the user returns to the app.
   checkUpdates(true);
+  window.setInterval(() => checkUpdates(true), 2 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkUpdates(true);
+  });
 }
 
 function initHeader(showToast) {
@@ -640,7 +724,7 @@ function updateDashboardDate(language = getLanguage()) {
   }
 }
 
-function initLanguage(navigation, weather, market, cropHealth, soil) {
+function initLanguage(navigation, weather, market, cropHealth, soil, authModal) {
   const picker = document.querySelector('#language-picker');
   let saved = 'en';
   try { saved = localStorage.getItem('bhumiMitra.language') || 'en'; } catch { /* local storage may be disabled */ }
@@ -653,6 +737,7 @@ function initLanguage(navigation, weather, market, cropHealth, soil) {
   market.refresh();
   cropHealth.refresh();
   soil.refresh();
+  authModal?.syncText?.();
   document.querySelector('#profile-language').textContent = languageLabel();
   picker.addEventListener('change', () => {
     const language = setLanguage(picker.value);
@@ -665,6 +750,7 @@ function initLanguage(navigation, weather, market, cropHealth, soil) {
     market.refresh();
     cropHealth.refresh();
     soil.refresh();
+    authModal?.syncText?.();
     document.querySelector('#profile-language').textContent = languageLabel(language);
   });
 }
@@ -864,7 +950,7 @@ initHeader(showToast);
 initAppUpdates(showToast);
 initSearch(navigation, market);
 initAiAssistant();
-initLanguage(navigation, weather, market, cropHealth, soil);
+initLanguage(navigation, weather, market, cropHealth, soil, authModal);
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => { /* optional offline cache */ });

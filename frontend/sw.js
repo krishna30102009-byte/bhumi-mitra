@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhumi-mitra-shell-v7';
+const CACHE_NAME = 'bhumi-mitra-shell-v8';
 const SHELL_ASSETS = [
   './',
   './index.html',

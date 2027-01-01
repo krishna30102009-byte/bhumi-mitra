@@ -10,7 +10,6 @@ const router = Router();
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(currentDir, '../..');
-const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
 
 const GITHUB_REPO = process.env.GITHUB_REPO || 'krishna30102009-byte/bhumi-mitra';
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
@@ -21,6 +20,11 @@ async function runGit(args) {
 }
 
 async function getLocalInfo() {
+  let currentVersion = '1.0.0';
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    currentVersion = pkg.version || '1.0.0';
+  } catch { /* ignore */ }
   let currentCommit = 'unknown';
   let currentMessage = '';
   try {
@@ -28,13 +32,14 @@ async function getLocalInfo() {
     currentMessage = await runGit(['log', '-1', '--pretty=%s']);
   } catch { /* non-git deploy */ }
   return {
-    currentVersion: pkg.version || '1.0.0',
+    currentVersion,
     currentCommit,
     currentMessage,
   };
 }
 
 router.get('/check', async (_request, response) => {
+  response.setHeader('Cache-Control', 'no-store');
   const local = await getLocalInfo();
   let latestCommit = local.currentCommit;
   let latestMessage = local.currentMessage;
@@ -49,7 +54,7 @@ router.get('/check', async (_request, response) => {
     });
     if (res.ok) {
       const data = await res.json();
-      latestCommit = String(data.sha || '').slice(0, 7) || local.currentCommit;
+      latestCommit = String(data.sha || '').slice(0, local.currentCommit !== 'unknown' ? local.currentCommit.length : 7) || local.currentCommit;
       latestMessage = String(data.commit?.message || '').split('\n')[0];
       latestDate = data.commit?.author?.date || '';
       source = 'github';
